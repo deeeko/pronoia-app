@@ -1,0 +1,95 @@
+{
+  "note": "Region packs: emergency numbers, language, units and handover format. The numbers are provisional until each pack is checked against an official source; verified is null until then.",
+  "packs": [
+    {
+      "code": "NG",
+      "country": "Nigeria",
+      "language": "en",
+      "units": "metric",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" }
+    },
+    {
+      "code": "US",
+      "country": "United States",
+      "language": "en",
+      "units": "us",
+      "handover": "MIST",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "911", "ambulance": "911", "police": "911", "fire": "911", "medical": "911" }
+    },
+    {
+      "code": "GB",
+      "country": "United Kingdom",
+      "language": "en",
+      "units": "si",
+      "handover": "ATMIST",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "999", "ambulance": "999", "police": "999", "fire": "999", "medical": "999" }
+    },
+    {
+      "code": "IT",
+      "country": "Italy",
+      "language": "it",
+      "units": "si",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "118", "police": "113", "fire": "115", "medical": "112" }
+    },
+    {
+      "code": "ZA",
+      "country": "South Africa",
+      "language": "en",
+      "units": "si",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "10177", "police": "10111", "fire": "10111", "medical": "10177" }
+    },
+    {
+      "code": "IN",
+      "country": "India",
+      "language": "en",
+      "units": "us",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "108", "police": "112", "fire": "112", "medical": "108" }
+    },
+    {
+      "code": "AU",
+      "country": "Australia",
+      "language": "en",
+      "units": "si",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "000", "ambulance": "000", "police": "000", "fire": "000", "medical": "000" }
+    },
+    {
+      "code": "FR",
+      "country": "France",
+      "language": "fr",
+      "units": "si",
+      "handover": "generic",
+      "verified": null,
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "15", "police": "17", "fire": "18", "medical": "15" }
+    }
+  ],
+  "global": {
+    "code": "ZZ",
+    "country": "Anywhere else",
+    "language": "en",
+    "units": "si",
+    "handover": "generic",
+    "verified": null,
+    "complete": false,
+    "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" }
+  }
+}

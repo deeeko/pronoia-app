@@ -33,16 +33,23 @@ const unbounded = Unbounded({
 const DESCRIPTION =
   "Pronoia is a health and emergency companion: your medical record, your day, and step-by-step first aid built on that record, wherever you are.";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  ? process.env.NEXT_PUBLIC_SITE_URL
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Pronoia",
+  metadataBase: new URL(siteUrl),
+  title: "Pronoia: health with foresight",
   description: DESCRIPTION,
   applicationName: "Pronoia",
-  icons: { icon: [{ url: "/logo.svg", type: "image/svg+xml" }] },
   openGraph: {
     type: "website",
     title: "Pronoia: health with foresight",
     description: DESCRIPTION,
     siteName: "Pronoia",
+    url: "/",
   },
   twitter: {
     card: "summary_large_image",

@@ -1,18 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { PACKS, type Pack } from "@/lib/landing-data";
 
-export type PanelId = "signin" | "help" | "menu" | "privacy" | "terms" | "cookies" | null;
+export type PanelId = "menu" | null;
 
 type LandingContextValue = {
   panel: PanelId;
   openPanel: (id: Exclude<PanelId, null>) => void;
   closePanel: () => void;
-  /** The country the visitor chose by hand; the emergency help panel follows it. */
-  homePackIndex: number;
-  homePack: Pack;
-  selectHomePack: (index: number) => void;
   reducedMotion: boolean;
 };
 
@@ -26,7 +21,6 @@ export function useLanding() {
 
 export function LandingProvider({ children }: { children: React.ReactNode }) {
   const [panel, setPanel] = React.useState<PanelId>(null);
-  const [homePackIndex, setHomePackIndex] = React.useState(0);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
   React.useEffect(() => {
@@ -39,19 +33,10 @@ export function LandingProvider({ children }: { children: React.ReactNode }) {
 
   const openPanel = React.useCallback((id: Exclude<PanelId, null>) => setPanel(id), []);
   const closePanel = React.useCallback(() => setPanel(null), []);
-  const selectHomePack = React.useCallback((index: number) => setHomePackIndex(index), []);
 
   const value = React.useMemo<LandingContextValue>(
-    () => ({
-      panel,
-      openPanel,
-      closePanel,
-      homePackIndex,
-      homePack: PACKS[homePackIndex],
-      selectHomePack,
-      reducedMotion,
-    }),
-    [panel, openPanel, closePanel, homePackIndex, selectHomePack, reducedMotion],
+    () => ({ panel, openPanel, closePanel, reducedMotion }),
+    [panel, openPanel, closePanel, reducedMotion],
   );
 
   return <LandingContext.Provider value={value}>{children}</LandingContext.Provider>;

@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { CareOrbit } from "./care-orbit";
+import { Dock } from "@/components/ui/dock";
 import { GoogleButton } from "./google-button";
-import { PanelLink } from "./panel-link";
 import { Wordmark } from "./wordmark";
 
 export function Hero() {
@@ -45,15 +45,15 @@ export function Hero() {
             Your medical record, your day and step-by-step emergency help, in one app. Ready before
             you need it, wherever you are.
           </p>
-          <div className="dock" data-reveal data-d="2">
+          <Dock data-reveal data-d="2">
             <GoogleButton />
             <a className="dlink" href="#services">
               How it works <span aria-hidden="true">↓</span>
             </a>
-          </div>
+          </Dock>
           <p className="fine" data-reveal data-d="3">
             Your health data never goes to Google. Someone hurt right now?{" "}
-            <PanelLink panel="help">Get emergency help</PanelLink>, no account needed.
+            <a href="/help">Get emergency help</a>, no account needed.
           </p>
         </div>
 

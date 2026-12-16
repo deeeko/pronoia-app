@@ -1,5 +1,5 @@
+import { Dock } from "@/components/ui/dock";
 import { GoogleButton } from "./google-button";
-import { PanelLink } from "./panel-link";
 import { Wordmark } from "./wordmark";
 
 export function SiteFooter() {
@@ -10,10 +10,10 @@ export function SiteFooter() {
           <h2 className="h-title" data-reveal>
             Be ready before you need it.
           </h2>
-          <div className="dock" data-reveal data-d="1">
+          <Dock data-reveal data-d="1">
             <GoogleButton />
             <span className="dnote">Accounts are for adults. Emergency help needs no account.</span>
-          </div>
+          </Dock>
         </div>
       </div>
       <div className="fgiant">
@@ -37,16 +37,16 @@ export function SiteFooter() {
           </div>
           <div>
             <h3 className="fh">Help now</h3>
-            <PanelLink panel="help">Emergency help, no account</PanelLink>
-            <PanelLink panel="signin">Sign in</PanelLink>
+            <a href="/help">Emergency help, no account</a>
+            <a href="/signin">Sign in</a>
           </div>
         </div>
         <div className="legal">
           <span>© 2026 Pronoia</span>
           <nav aria-label="Legal">
-            <PanelLink panel="privacy">Privacy policy</PanelLink>
-            <PanelLink panel="terms">Terms of use</PanelLink>
-            <PanelLink panel="cookies">Cookies</PanelLink>
+            <a href="/privacy">Privacy policy</a>
+            <a href="/terms">Terms of use</a>
+            <a href="/cookies">Cookies</a>
           </nav>
           <span>Only essential cookies. No ads, no tracking.</span>
         </div>

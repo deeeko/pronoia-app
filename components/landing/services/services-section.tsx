@@ -314,7 +314,7 @@ export function ServicesSection() {
                 ref={(el) => {
                   partRefs.current[i] = el;
                 }}
-                className={`part${i === 2 ? " p-em" : ""}`}
+                className={`part${i === 2 ? " p-em" : i === 1 ? " p-daily" : ""}`}
                 id={`pt${i}`}
                 role="tabpanel"
                 aria-labelledby={`tb${i}`}

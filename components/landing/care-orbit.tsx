@@ -82,7 +82,7 @@ export function CareOrbit() {
         pos[i] = [x, y];
         b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
         b.style.zIndex = dp > 0.45 ? "4" : "1";
-        b.style.opacity = (0.6 + 0.4 * dp).toFixed(2);
+        b.style.opacity = (0.8 + 0.2 * dp).toFixed(2);
         let d = Math.atan2(y - cy, x - cx) - beamA;
         d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
         const lit = d < 0.2;

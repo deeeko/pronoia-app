@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useLanding } from "./landing-context";
-import { PanelLink } from "./panel-link";
 import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
@@ -38,12 +37,8 @@ export function SiteHeader() {
         <a href="#promises">Privacy</a>
       </nav>
       <div className="acts">
-        <PanelLink panel="signin" className="btn sm b-pri hide-s">
-          Sign in
-        </PanelLink>
-        <PanelLink panel="help" className="btn sm b-red">
-          Emergency help
-        </PanelLink>
+        <a href="/signin" className="btn sm b-pri hide-s">Sign in</a>
+        <a href="/help" className="btn sm b-red">Emergency help</a>
         <button
           className="menu"
           type="button"

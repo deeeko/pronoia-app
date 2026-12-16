@@ -1,7 +1,3 @@
-"use client";
-
-import { useLanding } from "./landing-context";
-
 /** Google's G mark, unchanged, from Google's sign-in branding. */
 export function GoogleMark() {
   return (
@@ -26,20 +22,22 @@ export function GoogleMark() {
   );
 }
 
-/** Google's Light-theme button. For now it opens the sign-in panel. */
-export function GoogleButton({ wide = false, className = "" }: { wide?: boolean; className?: string }) {
-  const { openPanel } = useLanding();
+/** Google's Light-theme button. By default it opens the sign-in page. */
+export function GoogleButton({
+  wide = false,
+  className = "",
+  href = "/signin",
+  label = "Continue with Google",
+}: {
+  wide?: boolean;
+  className?: string;
+  href?: string;
+  label?: string;
+}) {
   return (
-    <a
-      className={`gbtn${wide ? " wide" : ""}${className ? ` ${className}` : ""}`}
-      href="#signin"
-      onClick={(e) => {
-        e.preventDefault();
-        openPanel("signin");
-      }}
-    >
+    <a className={`gbtn${wide ? " wide" : ""}${className ? ` ${className}` : ""}`} href={href}>
       <GoogleMark />
-      <span>Continue with Google</span>
+      <span>{label}</span>
     </a>
   );
 }

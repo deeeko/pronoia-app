@@ -6,7 +6,7 @@ import { useLanding } from "./landing-context";
 
 /** The country switcher: the emergency number rolls to the chosen region pack. */
 export function Anywhere() {
-  const { selectHomePack, reducedMotion } = useLanding();
+  const { reducedMotion } = useLanding();
   const [shown, setShown] = React.useState(0);
   const holdRef = React.useRef(0);
   const visRef = React.useRef(false);
@@ -17,10 +17,9 @@ export function Anywhere() {
       setShown(i);
       if (byUser) {
         holdRef.current = performance.now() + 12000;
-        selectHomePack(i);
       }
     },
-    [selectHomePack],
+    [],
   );
 
   React.useEffect(() => {
