@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { packByCode } from "@/lib/regions";
 import type { EssentialCounts, ProfileEssentials } from "@/components/app/essentials-summary";
 
 /*
@@ -38,6 +39,23 @@ export async function getMyProfile(): Promise<ProfileRow | null> {
   return (data as ProfileRow | null) ?? null;
 }
 
+export type BodyMetricsRow = {
+  height_cm: number | string | null;
+  weight_kg: number | string | null;
+  waist_cm: number | string | null;
+  height_unit: string;
+  weight_unit: string;
+};
+
+export async function getMyBody(): Promise<BodyMetricsRow | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("body_metrics")
+    .select("height_cm, weight_kg, waist_cm, height_unit, weight_unit")
+    .maybeSingle();
+  return (data as BodyMetricsRow | null) ?? null;
+}
+
 export async function getMyIdentity(): Promise<IdentityRow | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -60,6 +78,11 @@ export async function getEssentialCounts(): Promise<EssentialCounts> {
     count("devices"),
   ]);
   return { allergies, medications, conditions, devices };
+}
+
+/* The local emergency number from the owner's home country (region pack). */
+export function localNumberFor(homeCountry: string | null | undefined): string {
+  return packByCode(homeCountry ?? "").numbers.main;
 }
 
 export function firstName(fullName: string | null | undefined): string | null {

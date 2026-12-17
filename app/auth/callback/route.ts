@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { resumePath } from "@/lib/joining";
 
 /*
  * Completes Google sign-in (authorisation code + PKCE) and keeps the session
@@ -45,7 +46,15 @@ export async function GET(request: Request) {
       returning = false;
     }
 
-    return NextResponse.redirect(new URL(returning ? "/app" : "/consent", origin));
+    if (!returning) return NextResponse.redirect(new URL("/consent", origin));
+
+    // Returning owners with joining unfinished pick up at the same step.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("profile_steps_completed")
+      .maybeSingle();
+    const resume = resumePath(profile?.profile_steps_completed as string[] | null | undefined);
+    return NextResponse.redirect(new URL(resume ?? "/app", origin));
   } catch {
     return NextResponse.redirect(new URL("/signin?problem=failed&reason=callback", origin));
   }

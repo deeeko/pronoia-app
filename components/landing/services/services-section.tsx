@@ -44,8 +44,9 @@ export function ServicesSection() {
   React.useEffect(() => {
     const svc = svcRef.current;
     if (!svc) return;
-    const parts = partRefs.current as HTMLElement[];
-    const tabs = tabRefs.current as HTMLButtonElement[];
+    // Copies taken now: React nulls the ref slots on unmount before cleanup runs.
+    const parts = partRefs.current.filter(Boolean) as HTMLElement[];
+    const tabs = tabRefs.current.filter(Boolean) as HTMLButtonElement[];
     const rm = reducedMotion;
     const pinQuery = window.matchMedia("(min-width:900px) and (min-height:640px)");
 
@@ -254,11 +255,13 @@ export function ServicesSection() {
       window.clearTimeout(wasTimer);
       svc.classList.remove("pin");
       parts.forEach((p) => {
+        if (!p || !p.isConnected) return;
         p.classList.remove("on", "was");
         p.removeAttribute("aria-hidden");
         p.style.removeProperty("--k");
       });
       tabs.forEach((b) => {
+        if (!b || !b.isConnected) return;
         b.setAttribute("aria-selected", "false");
         b.tabIndex = -1;
         b.style.removeProperty("--k");

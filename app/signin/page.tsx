@@ -27,7 +27,8 @@ export default async function SignInPage({
   return (
     <PublicShell>
       <div className="grid items-stretch gap-6 pt-2 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-8 lg:pt-6">
-        {/* Dark teal panel: the logo's own depth, the spark and the wordmark */}
+        {/* Dark teal panel: the logo's own depth and the wordmark. On laptops only the
+          wordmark shows (it carries its own spark), so the spark never appears twice. */}
         <section
           className="dark overflow-hidden rounded-[var(--r-card)] p-5 text-[var(--on-dark)] sm:p-6 lg:flex lg:min-h-[540px] lg:flex-col lg:justify-between lg:p-10"
           style={{
@@ -40,7 +41,7 @@ export default async function SignInPage({
             <svg
               viewBox="250 180 600 600"
               aria-hidden="true"
-              className="size-14 shrink-0 lg:size-24"
+              className="size-14 shrink-0 lg:hidden"
               style={{
                 filter:
                   "drop-shadow(6px 10px 8px color-mix(in srgb, var(--logo-deep) 70%, transparent))",

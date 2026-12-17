@@ -78,9 +78,9 @@ flowchart LR
 
 One codebase for phone and desktop (Next.js App Router, React, TypeScript in strict mode), installable as a web app. Vercel hosts it and runs the server routes. The service worker caches the app shell, first-aid steps, the emergency card and the local numbers so they work with no signal.
 
-What is in place now (phase B1):
+What is in place now (phases B1 and B2):
 
-- **App Router, server first.** Protected screens under `app/app/` are Server Components. The layout (`app/app/layout.tsx`) checks the session and consent on the server before anything renders, so a signed-out visitor never sees a flash of the app.
+- **App Router, server first.** Protected screens under `app/app/` and the joining screens under `app/join/` are Server Components. Their layouts (`app/app/layout.tsx`, `app/join/layout.tsx`) check the session and consent on the server before anything renders, so a signed-out visitor never sees a flash of the app.
 - **Session keeper (`proxy.ts`).** This is the Next.js 16 replacement for `middleware.ts`. It runs on every page request (skipping static assets), refreshes the Supabase session if it has expired, and passes the updated cookies to both the browser and the downstream server components. When Supabase is not configured yet it does nothing, so the site still builds and renders.
 - **Two Supabase clients (`lib/supabase/`).** `server.ts` is for Server Components, Route Handlers and Server Actions; it reads and writes the session in secure HTTP-only cookies through `@supabase/ssr`. `client.ts` is the browser client for client components. Both read their settings from `config.ts`, which holds the environment variable **names** only and checks that the two public ones are present.
 - **Server Actions** handle writes that need a signed-in owner (for example agreeing to consent in `app/consent/actions.ts`).
@@ -100,12 +100,35 @@ What is in place now (phase B1):
    - `error=access_denied` → `/signin?problem=cancelled`; any other error or a missing code → `/signin?problem=failed`.
    - Otherwise it calls `supabase.auth.exchangeCodeForSession(code)`, which trades the code for a session stored in secure HTTP-only cookies.
    - It reads the signed-in user with `auth.getUser()`. On a brand-new account, the database trigger `on_auth_user_created` (`handle_new_user()`) has already written the `identities` row, the random `person_id` link and an empty `profiles` row in the same step.
-   - It calls the database function `has_consented()` to decide where to land: returning owners (a consent on record) go to `/app`; everyone else goes to `/consent`.
-4. **Consent.** `/consent` is a server-rendered screen in the shared joining shell (`components/ui/join-shell.tsx`). It requires a signed-in user (otherwise `/signin`) and skips ahead to `/app` if consent already exists. Pressing **I agree** runs the Server Action `agreeToConsent`, which inserts one `consents` row (kind `account_and_privacy`, wording version from `lib/consent.ts`, region from the profile's home country). A trigger writes the matching `timeline_events` row in the same transaction. Then the owner lands on `/app`.
-5. **Every request afterwards.** `proxy.ts` refreshes the session. `/app/*` re-checks the session and consent on the server: no session → `/signin`, no consent → `/consent`. If Supabase is not configured at all, `/app` and `/consent` redirect to `/signin`.
+   - It calls the database function `has_consented()` to decide where to land: new owners (no consent on record) go to `/consent`. Returning owners go to the first needed joining step that is not done yet (`resumePath()` in `lib/joining.ts`, e.g. `/join/2`), or to `/app` once steps 1, 2, 3 and 8 are all done.
+4. **Consent.** `/consent` is a server-rendered screen in the shared joining shell (`components/ui/join-shell.tsx`). It requires a signed-in user (otherwise `/signin`) and stays readable after agreeing, so Back from step 1 lands here; agreeing again changes nothing. Pressing **I agree** runs the Server Action `agreeToConsent`, which inserts one `consents` row (kind `account_and_privacy`, wording version from `lib/consent.ts`, region from the profile's home country). A trigger writes the matching `timeline_events` row in the same transaction. Then the owner lands on joining step 1 (`/join/1`).
+5. **Every request afterwards.** `proxy.ts` refreshes the session. `/app/*` and `/join/*` re-check the session and consent on the server: no session → `/signin`, no consent → `/consent`. If Supabase is not configured at all, `/app`, `/consent` and `/join` redirect to `/signin`.
 6. **Sign out.** The sign-out button posts to `/auth/signout`, which calls `supabase.auth.signOut()` (clearing the session cookies) and redirects to `/signin` with status 303.
 
 Google is only asked for name, email and photo. Nothing from the health record is sent to Google.
+
+### The joining flow (phase B2)
+
+Joining is four needed steps — 1, 2, 3 and 8 — in the shared joining shell (`components/ui/join-shell.tsx`). Steps 4–7 (history, lifestyle, people, wishes) stay "Later, from Record" and are never ticked during joining. Progress is kept in `profiles.profile_steps_completed` as step keys (`identity`, `body`, `essentials`, `history`, `lifestyle`, `people`, `wishes`, `sharing`; `lib/joining.ts`), and every answer saves as you go through Server Actions in `app/join/actions.ts`.
+
+| Route | Step | What happens |
+| --- | --- | --- |
+| `/join` | — | Redirects to the first needed step not done yet (`resumePath()`), or `/app` when all four are done |
+| `/join/1` | Who you are | Full name, date of birth (kept in full in `identities.date_of_birth`; `profiles` keeps birth month and year), sex at birth (Female / Male / Intersex, starting and clearable to "Not answered"), and the Google photo (`lib/identity.ts` holds the rules, including the adults-only check). Back goes to `/consent`. Next marks `identity` done and goes to step 2 |
+| `/join/2` | Your body | Height, weight and optional waist in the units of the home country's region pack (weight in kg or lb only, `lib/body.ts`). Values are converted to metric before saving; the chosen units are stored for display only. Next marks `body` done and goes to step 3 |
+| `/join/3` | Emergency essentials | The six things a paramedic asks first: blood group, allergies, medicines, conditions, implants and devices, pregnancy. Every one starts "Not answered"; the four lists are `none` / `listed` / `not_answered` and each listed item can be added or removed. Pregnancy is Yes / No / Not answered. Medicine names are suggested and checked against the bundled list (`lib/medicines.ts`, see below). Next marks `essentials` done and goes to step 8 |
+| `/join/8` | What a stranger sees | One tick per essential (all off by default) with the owner's own answer underneath and a live preview of the emergency card front (`lib/card.ts` decides every line, shared by the screen, the print-out and the lock-screen picture). Ticks save as they change. **Make my card** writes all six ticks, creates the `emergency_cards` row if there is no active card, marks `sharing` done and goes to `/join/ready` |
+| `/join/ready` | Your card is ready | Shows the finished card: tap to turn it over, **Print it** (both sides at wallet size, card only), **Make it your lock screen** (a 1170 × 2532 PNG drawn in the browser, nothing uploaded) and **Go to Home**. Without an active card it redirects to `/join/8` |
+
+The joining layout (`app/join/layout.tsx`) requires a signed-in owner with consent, like `/app/*`. The consent screen, all four steps and the card-ready screen use the same shell: on phones the top bar with "Step N of 8", the red Emergency button and the bottom action bar; on laptops the dark teal panel with the step list and a lead line per screen. Where the mock-ups and `UI-BRIEF.md` differ, the approved decisions in [`docs/PHASE-B-DECISIONS.md`](./docs/PHASE-B-DECISIONS.md) win.
+
+### The medicine list (`content/medicines/generic-names.json`)
+
+Step 3 suggests generic medicine names as the owner types and checks a typed name against a small bundled list of 98 names, read through `lib/medicines.ts` (`suggestMedicines()` offers names starting with the text first, then names containing it; `isRecognisedMedicine()` matches after trimming and lower-casing). The list is drawn from the **WHO Model List of Essential Medicines (23rd list, 2023)** and the World Health Organization's **International Nonproprietary Names (INN)**, with common alternative generic names (for example acetaminophen and epinephrine) so either spelling is recognised. It is not a complete formulary: a name that is not on it is kept exactly as typed and shown as "Could not be checked against the medicine list".
+
+### The QR code (`components/card/qr.tsx`)
+
+The emergency card's QR code is drawn in the app with `qrcode-generator` (Kazuhiko Arase, MIT) — nothing is sent to an outside service. `qrModules()` asks the library for an error-correction-M code of automatic size; `QrSvg` turns the modules into one SVG path in card teal with a one-module margin for the screen and print, and `components/card/lock-screen.ts` reads the same modules to draw the lock-screen PNG on a canvas. Before the card is made the preview encodes the site address; once the card exists it encodes `cardUrl(siteUrl(), publicToken)` — `/c/<token>` on the public address (`lib/site.ts`: `NEXT_PUBLIC_SITE_URL`, else the Vercel URL, else localhost). The stranger's page at `/c/[code]` is built in phase C.
 
 ### The engine (`engine/`)
 
@@ -121,6 +144,17 @@ Formulas (TECHNICAL.md section 4):
 | Emergency and responder | Triage category (START), Glasgow Coma Scale, Revised Trauma Score, shock index, Parkland formula, compression beat, travel time, response latency |
 
 Missing input gives "not enough data", never a default or zero. Inputs outside a formula's valid range produce a flag and a reason, not a number.
+
+#### Body formulas in `engine/body.ts` (phase B2)
+
+The body step uses two formulas. Both live in `engine/body.ts` as pure functions returning the same result shape: `ok` (value, display text, note, formula info), `missing` (the names of the inputs that are absent) or `out_of_range` (a reason, never a number). Each carries an id, version, name, expression and source:
+
+| Formula | Id / version | Expression | Rounding | Note | Valid range | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| Body-mass index | `body_mass_index` 1.0.0 | weight (kg) ÷ height (m)² | one decimal | WHO bands: under 18.5, 18.5–24.9, 25–29.9, 30 and over | height 120–230 cm, weight 30–300 kg | WHO Technical Report Series 894, 2000 |
+| Waist-to-height ratio | `waist_to_height_ratio` 1.0.0 | waist ÷ height, same unit | two decimals | under 0.5 is the healthy line; 0.5 or over is above it | height 120–230 cm, waist 30–300 cm | Ashwell, Gunn and Gibson, Obesity Reviews, 2012 |
+
+`roundTo()` rounds half up at the requested decimal place. The valid ranges are the adult ranges for showing a result; the wider storage limits (height 50–280 cm, weight 10–500 kg, waist 30–300 cm) are enforced in `lib/body.ts` and the database check constraints. `lib/body.ts` holds the unit choices (height cm or ft and in, weight kg or lb, no stone), the conversions (`CM_PER_IN = 2.54`, `LB_PER_KG = 2.2046226218`), the defaults per region pack (US starts in ft/in and lb, everywhere else in cm and kg) and the conversion back to metric before saving, so the database only ever stores cm and kg. The screen calls the same functions as the server, so the preview and the saved value always agree.
 
 ### The rule tables (`rules/`)
 
@@ -191,6 +225,22 @@ Security rules enforced by that migration:
 - **Backfill:** the migration ends with idempotent inserts that give any account already in `auth.users` (for example a test sign-in made before the SQL was applied) its identity row, person link and empty profile.
 - **Re-runnable:** tables use `if not exists`, policies and triggers are dropped and recreated, functions use `create or replace`, so the file can be applied again safely.
 
+#### What exists now (phase B2)
+
+The second migration, `db/migrations/0002_phase_b_body_sharing_card.sql`, needs 0001 and adds the body, sharing and emergency-card tables (notes in [`db/README.md`](./db/README.md)):
+
+| Table | Holds | Who can reach it |
+| --- | --- | --- |
+| `body_metrics` | One row per person: height, weight and waist, always stored in metric (`height_cm`, `weight_kg`, `waist_cm`) with range checks; the unit the owner chose is kept only for display (`height_unit` is `cm` or `ft_in`, `weight_unit` is `kg` or `lb`) | The signed-in owner, by `person_id = current_person_id()`: select, insert, update |
+| `sharing_choices` | One row per person with one boolean per essential (`share_blood_group`, `share_allergies`, `share_medications`, `share_conditions`, `share_devices`, `share_pregnancy`), all `false` by default so nothing is shared until the owner ticks it | The signed-in owner: select, insert, update |
+| `emergency_cards` | One row per card: `owner_id`, `public_token` (64 random hex characters from two random UUIDs, about 244 random bits, unique), `created_at`, `revoked_at`. A partial unique index allows only one active card per person; a revoked card keeps its row | The signed-in owner: select, and insert of `owner_id` only — the token, `created_at` and `revoked_at` always come from the database. No update, delete or public read yet (revoking and the bystander page come in phase C) |
+
+Security and behaviour added by 0002:
+
+- **Rows made for you.** The `profiles_create_rows` trigger (`handle_new_profile()`) creates the body and sharing rows whenever a profile is created, and the backfill does the same for profiles that existed before 0002; the app only ever updates these rows.
+- **Timeline.** `log_profile_change()` is replaced so each step newly added to `profile_steps_completed` gets its own event: `body` → "Body saved", `essentials` → "Emergency essentials saved", any other step → "Profile step saved". Steps are recorded when the owner presses Next, never on each saved-as-you-go answer. Inserting a card writes "Emergency card made" (`log_card_made()`). All in the same transaction.
+- **Row-level security** is on for all three tables, owner only; guests (`anon`) have every grant revoked. `body_metrics_updated_at` and `sharing_choices_updated_at` keep `updated_at` current.
+
 ### Sign-in, roles and access
 
 - **Google sign-in through Supabase** is the only sign-in. One tap creates the account; no password.
@@ -206,6 +256,8 @@ First-aid steps, the emergency card and the local emergency numbers are stored o
 ### The emergency card and its QR code
 
 The QR code holds a web address containing the card code, plus the essentials as text, so a scan opens the bystander view and a phone with no signal can still show the essentials. The printed wallet card and sticker carry the essentials as text too. A skipped essential prints as "not answered", never a blank. The owner can rotate the code, which makes every old printout stop opening anything. No code is ever printed on the card.
+
+Phase B2 builds the card itself: the sharing ticks on step 8 choose what shows, `lib/card.ts` turns the owner's answers into the card front (blood group in leaf green as the one large item, then one line per ticked item — "No known allergies", "Allergic to penicillin", "Takes metformin", "Lives with asthma", "Has a pacemaker", "Pregnant", or "… not answered" when ticked but skipped), and the same card draws on screen (`components/card/card-faces.tsx`), in print (`.card-print` in `app/globals.css`) and on the lock-screen picture. The QR code is made in the app with `qrcode-generator`; nothing is uploaded. The card back shows the four lines a stranger can expect (full record with the code, handover report, the code made for this emergency, every view logged).
 
 ### The guest views
 
@@ -246,7 +298,7 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 | Phase | What | Tier | Status |
 | --- | --- | --- | --- |
 | **A** | Project set-up, design system, app shell, landing page, public pages | T1 | **Done** |
-| **B** | Sign-in, consent, profile steps 1, 2, 3 and 8, dashboard, timeline | T1 | In progress (B1 done: sign-in, database, protected app, consent) |
+| **B** | Sign-in, consent, profile steps 1, 2, 3 and 8, dashboard, timeline | T1 | In progress (B1 done: sign-in, database, protected app, consent; B2 done: joining steps 1, 2, 3 and 8, emergency card, body formulas, migration 0002) |
 | **C** | Emergency on the owner's phone, emergency card, bystander view | T1 | Planned |
 | **D** | Daily: quick log, activity, meals, weekly target | T1 | Planned |
 | **E** | Live on Vercel, Google sign-in published, polish pass (Tier 1 done) | T1 | Planned |
@@ -271,6 +323,19 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 - **Protected owner app**: every `/app/*` page requires a signed-in owner with consent; `/app` greets the owner by first name and shows the essentials summary from `components/app/essentials-summary.tsx` (every essential starts as "Not answered"); `/app/timeline` reads `timeline_events`; sign-out lives in the app shell.
 - **Consent screen** `/consent` in the shared joining shell (`components/ui/join-shell.tsx`, reused by profile steps 1–8), the consent wording (`components/ui/consent-content.tsx`), the form and Server Action (`components/ui/consent-form.tsx`, `app/consent/actions.ts`) and the wording version constant (`lib/consent.ts`).
 
+### What phase B2 contains
+
+- **Joining shell** (`components/ui/join-shell.tsx`): lead line per screen, done steps ticked in leaf green (steps 4–7 never ticked, always "Later, from Record"), current step highlighted, phone top bar with "Step N of 8" and its bar, laptop panel with the eight steps, and a wide layout for step 8.
+- **Joining steps 1, 2, 3 and 8** and the **card-ready screen**: routes `/join`, `/join/1`, `/join/2`, `/join/3`, `/join/8` and `/join/ready`, with the forms in `components/join/` (`identity-form.tsx`, `body-form.tsx`, `essentials-form.tsx`, `sharing-form.tsx`, `card-ready.tsx`, `join-footer.tsx`, `save-status.tsx`), the Server Actions in `app/join/actions.ts` and the shared rules in `lib/identity.ts`, `lib/body.ts`, `lib/essentials.ts`, `lib/card.ts`, `lib/joining.ts`, `lib/medicines.ts`, `lib/site.ts`.
+- **Sign-in and consent wiring**: agreeing to consent now goes to `/join/1`; returning owners with unfinished joining resume at their next needed step; the consent screen stays readable after agreeing so Back from step 1 lands there.
+- **Body formulas** (`engine/body.ts`): body-mass index and waist-to-height ratio with versions, sources, valid ranges, missing-input and out-of-range results (details above).
+- **Medicine list** (`content/medicines/generic-names.json`, `lib/medicines.ts`): 98 generic names from the WHO Model List of Essential Medicines and INN, used for suggestions and the recognition check.
+- **Emergency card**: the card faces (`components/card/card-faces.tsx`), the QR code (`components/card/qr.tsx`, drawn with `qrcode-generator`), the lock-screen picture (`components/card/lock-screen.ts`) and the print styles; `lib/card.ts` builds the card front and `lib/data/card.ts` reads the owner's sharing ticks and active card.
+- **Database migration** `db/migrations/0002_phase_b_body_sharing_card.sql`: `body_metrics`, `sharing_choices`, `emergency_cards`, `handle_new_profile()`, the updated `log_profile_change()`, `log_card_made()`, triggers, row-level security and backfill. Details in [`db/README.md`](./db/README.md).
+- **Approved decisions**: [`docs/PHASE-B-DECISIONS.md`](./docs/PHASE-B-DECISIONS.md) records where phase B follows the decisions over the mock-ups (pregnancy answers, sex at birth, photo, kg/lb only, empty states on Home, timeline wording, joining shell, leaf green as text only on the card tile).
+- **Fixes**: the landing services section no longer touches detached panels or tabs on unmount, and the sign-in page no longer shows the spark twice on laptops.
+- **Tests and checks**: verified in a real browser at 320–1920 wide, including the card print-out and lock-screen picture.
+
 ### Routes built so far
 
 | Route | What | Access |
@@ -280,9 +345,15 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 | `/privacy`, `/terms`, `/cookies` | Public legal pages | Public |
 | `/help` | Emergency help with no account ("someone else", not personalised) | Public |
 | `/auth/google` | Starts Google sign-in through Supabase (PKCE) | Public |
-| `/auth/callback` | Finishes sign-in, exchanges the code for a session, sends new owners to `/consent` and returning owners to `/app` | Public (from Google) |
+| `/auth/callback` | Finishes sign-in, exchanges the code for a session, sends new owners to `/consent` and returning owners to their next unfinished joining step (or `/app`) | Public (from Google) |
 | `/auth/signout` | POST: signs out, clears session cookies, redirects to `/signin` | Signed-in owner |
-| `/consent` | Consent screen with the shared joining shell; "I agree" writes the consent and goes to `/app` | Signed-in owner without consent (signed-out → `/signin`, already consented → `/app`) |
+| `/consent` | Consent screen with the shared joining shell; "I agree" writes the consent and goes to `/join/1`. Stays readable after agreeing so Back from step 1 lands here | Signed-in owner (signed-out → `/signin`) |
+| `/join` | Picks up at the first needed joining step not done yet, else `/app` | Signed-in owner with consent (otherwise `/signin` or `/consent`) |
+| `/join/1` | Joining step 1, Who you are: name, date of birth, sex at birth, Google photo | Signed-in owner with consent |
+| `/join/2` | Joining step 2, Your body: height, weight, optional waist in metric or ft/in and lb; BMI and waist-to-height shown by the engine | Signed-in owner with consent |
+| `/join/3` | Joining step 3, Emergency essentials: blood group, allergies, medicines, conditions, implants and devices, pregnancy | Signed-in owner with consent |
+| `/join/8` | Joining step 8, What a stranger sees: one tick per essential, live card preview; "Make my card" creates the card and goes to `/join/ready` | Signed-in owner with consent |
+| `/join/ready` | Your card is ready: the card (turn it over), Print it, Make it your lock screen, Go to Home | Signed-in owner with consent and an active card (otherwise `/join/8`) |
 | `/app` | Owner app shell (Home: greeting, essentials summary); `/app/record`, `/app/daily`, `/app/emergency`, `/app/settings`, `/app/timeline` | Signed-in owner with consent (otherwise `/signin` or `/consent`) |
 | any other path | Custom 404 page | Public |
 
@@ -323,16 +394,17 @@ In Supabase → Authentication → URL Configuration, set the **Site URL** to `h
 
 `.env*` files are ignored by git (`.env.example` is the one exception, allowed by `!.env.example`). `.env.local` must never be committed or staged. Never paste keys or tokens into issues, commits or chat. When Supabase variables are missing, the site still builds and the public pages render; sign-in reports "not ready" and `/app`, `/consent` send visitors to `/signin`.
 
-### Apply the database migration
+### Apply the database migrations
 
-The migration lives in `db/migrations/` and is applied by hand (see [`db/README.md`](./db/README.md) for the full notes):
+The migrations live in `db/migrations/` and are applied by hand, **in order** (see [`db/README.md`](./db/README.md) for the full notes):
 
 1. Open the Supabase dashboard for the Pronoia project.
 2. Go to **SQL Editor → New query**.
-3. Paste the whole contents of `db/migrations/0001_phase_b_identity_record.sql` and press **Run**.
-4. The file is re-runnable, so applying it again after an edit is safe. It also backfills any account that signed in before it ran.
+3. Paste the whole contents of `db/migrations/0001_phase_b_identity_record.sql` and press **Run** (skip this if 0001 is already applied).
+4. Open **New query** again, paste the whole contents of `db/migrations/0002_phase_b_body_sharing_card.sql` and press **Run**. It needs 0001: it references `profiles`, `timeline_events` and `set_updated_at()` from the first migration.
+5. Both files are re-runnable, so applying one again after an edit is safe. 0001 backfills any account that signed in before it ran; 0002 backfills the body and sharing rows for profiles made before it ran.
 
-With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL" -f db/migrations/0001_phase_b_identity_record.sql`.
+With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL" -f db/migrations/0001_phase_b_identity_record.sql` then `psql "$DATABASE_URL" -f db/migrations/0002_phase_b_body_sharing_card.sql`.
 
 ### Tests
 
@@ -350,15 +422,18 @@ With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL"
 
 | Path | Holds |
 | --- | --- |
-| `app/` | Routes and screens (`page.tsx`, `signin/`, `help/`, `privacy/`, `terms/`, `cookies/`, `app/`, `consent/`, `not-found.tsx`, `auth/google/`, `auth/callback/`, `auth/signout/`) |
+| `app/` | Routes and screens (`page.tsx`, `signin/`, `help/`, `privacy/`, `terms/`, `cookies/`, `app/`, `consent/`, `join/` with steps `1/`, `2/`, `3/`, `8/` and `ready/` plus `actions.ts`, `not-found.tsx`, `auth/google/`, `auth/callback/`, `auth/signout/`) |
 | `proxy.ts` | Next.js 16 session keeper: refreshes the Supabase session on every request |
 | `components/ui/` | shadcn/ui components and Pronoia's own UI primitives (dock, buttons, input, code entry, urgency badge, score badge, step progress, notice, timer, permission ask, states, tags, tiles, rows, charts, app shell, join shell, consent content and form) |
 | `components/app/` | Owner-app pieces (`essentials-summary.tsx`) |
+| `components/join/` | Joining step forms and pieces (`identity-form.tsx`, `body-form.tsx`, `essentials-form.tsx`, `sharing-form.tsx`, `card-ready.tsx`, `join-footer.tsx`, `save-status.tsx`) |
+| `components/card/` | Emergency card faces (`card-faces.tsx`), QR code (`qr.tsx`), lock-screen picture (`lock-screen.ts`), brand spark (`spark.tsx`) |
 | `components/landing/` | Landing page sections: wordmark, hero, care orbit, statement, services with scenes and phone screens, emergency card, response team, country switcher, promises, header, footer, panels |
 | `components/public/` | Public shell, header actions, legal page layout, help flow, sign-out button |
 | `content/regions/` | Region packs (emergency numbers, language, units, handover format) |
+| `content/medicines/` | The bundled generic medicine names (`generic-names.json`, from the WHO Model List of Essential Medicines and INN) |
 | `content/protocols/`, `content/foods/`, `content/library/` | First-aid protocols, food subset and activity values, stored explanations (added with their phases) |
-| `engine/` | Every formula, unit conversion and the formula registry (pure TypeScript) |
+| `engine/` | Every formula, unit conversion and the formula registry (pure TypeScript); `body.ts` holds body-mass index and waist-to-height ratio |
 | `rules/` | The rule interpreter and the rule tables as JSON |
 | `functions/` | The function layer, one file per function with input schema, output schema and permission |
 | `server/` | Route handlers, guest tokens, document builders |
@@ -366,8 +441,8 @@ With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL"
 | `offline/` | On-device store and the write queue |
 | `db/` | SQL migrations (`migrations/`), policies and seed data for tests; notes in `db/README.md` |
 | `tests/` | Reference vectors, rule cases, end-to-end flows |
-| `lib/` | Shared helpers and data (`utils.ts`, `regions.ts`, `landing-data.ts`, `consent.ts`, `supabase/` config and browser/server clients, `data/profile.ts` owner reads) |
-| `docs/` | `DESIGN-LANGUAGE.md` |
+| `lib/` | Shared helpers and data (`utils.ts`, `regions.ts`, `landing-data.ts`, `consent.ts`, `identity.ts`, `body.ts`, `essentials.ts`, `card.ts`, `joining.ts`, `medicines.ts`, `site.ts`, `supabase/` config and browser/server clients, `data/profile.ts`, `data/essentials.ts`, `data/card.ts` owner reads) |
+| `docs/` | `DESIGN-LANGUAGE.md`, `PHASE-B-DECISIONS.md` |
 | `public/` | `logo.svg` |
 
 ## The stack
@@ -414,13 +489,14 @@ Borrowed libraries, icon sets and fonts, with licences:
 - [shadcn/ui](https://ui.shadcn.com/) — MIT. Its components are copied into `components/ui/` and themed as Pronoia's own; its licence notice is kept.
 - [Base UI](https://base-ui.com/) (`@base-ui/react`) — MIT (the accessible primitives under the shadcn/ui components).
 - [Lucide](https://lucide.dev/) (`lucide-react`) — ISC (the one icon set).
-- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase — MIT.
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase — MIT. It draws the emergency card's QR code in the app (on screen, in print and on the lock-screen picture); nothing is sent to an outside service.
 - [input-otp](https://github.com/guilhermerodz/input-otp) — MIT (the six-digit code boxes).
 - [clsx](https://github.com/lukeed/clsx) — MIT; [tailwind-merge](https://github.com/dcastil/tailwind-merge) — MIT; [class-variance-authority](https://github.com/joe-bell/cva) — Apache-2.0.
 - [Playwright](https://playwright.dev/) — Apache-2.0 (end-to-end checks).
 - [TypeScript](https://www.typescriptlang.org/) — Apache-2.0.
 - [@supabase/supabase-js](https://github.com/supabase/supabase-js) and [@supabase/ssr](https://github.com/supabase/ssr) — MIT.
 - [Zod](https://zod.dev/) — MIT; [TanStack Query](https://tanstack.com/query) — MIT; [Dexie](https://dexie.org/) — Apache-2.0; [Serwist](https://serwist.pages.dev/) — MIT; [MapLibre GL JS](https://maplibre.org/) — BSD-3-Clause; [pdf.js](https://mozilla.github.io/pdf.js/) — Apache-2.0; [pdf-lib](https://pdf-lib.js.org/) — MIT; [Recharts](https://recharts.org/) — MIT; [Vitest](https://vitest.dev/) — MIT.
+- Generic medicine names (`content/medicines/generic-names.json`): drawn from the [WHO Model List of Essential Medicines](https://www.who.int/groups/expert-committee-on-selection-and-use-of-essential-medicines/essential-medicines-lists) (23rd list, 2023) and the World Health Organization's International Nonproprietary Names (INN). The list is a small subset, not a complete formulary; any name not on it is kept as typed and marked "Could not be checked against the medicine list".
 - Fonts, under the SIL Open Font License 1.1: [Nunito](https://fonts.google.com/specimen/Nunito) and [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) by Vernon Adams and contributors; [DM Mono](https://fonts.google.com/specimen/DM+Mono) by Colophon Foundry; [Unbounded](https://fonts.google.com/specimen/Unbounded) by Studio Rentafont. Google's sign-in button uses Google's own G mark under Google's branding rules.
 - Map data: © OpenStreetMap contributors (ODbL); places by Overpass, geocoding by Nominatim, routing by OSRM.
 

@@ -13,6 +13,9 @@ out/
 dist/
 coverage/
 
+# Temporary preview pages (visual checks only, never committed)
+app/preview-*/
+
 # OS
 Thumbs.db
 .DS_Store

@@ -793,6 +793,66 @@
     .cta-narrow { white-space: normal; height: auto; min-height: 48px; padding: 10px 12px; line-height: 1.2; }
   }
   @media (max-width: 380px) { .h-display { font-size: var(--t-title); } }
+
+  /* ---------- step 8 and "Your card is ready" ---------- */
+  /* Ticks: one row per essential, the owner's own answer underneath. */
+  .tick-list {
+    margin: 0; padding: 0; min-width: 0; display: grid; overflow: hidden;
+    border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface);
+  }
+  .tick-row {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; align-items: start;
+    padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
+  }
+  .tick-row:last-child { border-bottom: 0; }
+  .tick-row:hover { background: color-mix(in srgb, var(--muted) 55%, var(--surface)); }
+  .tick-box {
+    appearance: none; width: 26px; height: 26px; margin: 0; border-radius: 6px; cursor: pointer;
+    border: 1.5px solid var(--input); background: var(--surface); display: grid; place-items: center;
+  }
+  .tick-box:checked { background: var(--text); border-color: var(--text); }
+  .tick-box:checked::after {
+    content: ""; width: 12px; height: 7px; border: solid var(--surface); border-width: 0 0 3px 3px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+  .tick-box:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+  /* The app's card: the faces share one grid cell, so a long list makes the card
+     taller instead of being cut off; the aspect ratio stays the smallest size. */
+  .app-card .flip { display: grid; }
+  .app-card .face { position: relative; inset: auto; grid-area: 1 / 1; overflow: visible; }
+  .app-card .ctop svg { filter: drop-shadow(3px 5px 5px color-mix(in srgb, var(--logo-deep) 70%, transparent)); }
+  .ess .none { color: var(--on-dark-muted); }
+
+  /* Print it: only the card, both sides at wallet size, side by side. */
+  .card-print { display: none; }
+}
+
+@media print {
+  @page { margin: 12mm; }
+  /* Only on a page that has the print card; every other page prints as usual. */
+  body:has(> .card-print) > :not(.card-print) { display: none !important; }
+  html:has(.card-print), body:has(> .card-print) { background: #fff !important; }
+  .card-print {
+    display: block !important; color: var(--primary);
+    --base: 11px; --t-small: calc(var(--base) * 0.84); --t-card: calc(var(--base) * 1.25);
+    --t-title: calc(var(--base) * 2.1);
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .card-print-face {
+    display: inline-block; position: relative; vertical-align: top;
+    width: 85.6mm; height: 53.98mm; border: 0.2mm dashed #8aa;
+  }
+  .card-print-face + .card-print-face { border-left-style: solid; }
+  .card-print .face {
+    position: absolute; inset: 0; transform: none; box-shadow: none; border-radius: 3mm;
+    padding: 3.5mm; gap: 2mm; backface-visibility: visible; -webkit-backface-visibility: visible;
+  }
+  .card-print .backf { border: 0; }
+  .card-print .ctop svg { width: 7mm; height: 7mm; filter: none; }
+  .card-print .qr { width: 21mm; padding: 1.2mm; }
+  .card-print .ess b { font-size: 20px; margin-bottom: 1mm; }
+  .card-print-note { margin-top: 4mm; font-size: 10px; color: #456; }
 }
 
 /* Motion preferences: the motion class is only added when the visitor allows motion,

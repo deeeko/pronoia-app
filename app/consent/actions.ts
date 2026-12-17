@@ -3,11 +3,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CONSENT_KIND, CONSENT_WORDING_VERSION } from "@/lib/consent";
+import { stepPath } from "@/lib/joining";
 
 /*
  * Saves the owner's agreement: one consents row with the wording version and
  * the region, written by the database trigger to the timeline in the same
- * transaction. Then goes to joining step 1; until that screen exists, to /app.
+ * transaction. Then goes to joining step 1.
  */
 export async function agreeToConsent() {
   const supabase = await createClient();
@@ -32,5 +33,5 @@ export async function agreeToConsent() {
     }
   }
 
-  redirect("/app");
+  redirect(stepPath(1));
 }
