@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, House, IdCard, Settings, Siren } from "lucide-react";
 import { Wordmark } from "@/components/landing/wordmark";
+import { SignOutButton } from "@/components/public/sign-out-button";
 import { cn } from "@/lib/utils";
 
 /*
@@ -127,6 +128,7 @@ export function AppShell({
           <p className="text-center text-[length:var(--t-small)] text-[var(--muted-foreground)]">
             Local number <span className="font-[var(--fm)] font-medium">{localNumber}</span>
           </p>
+          <SignOutButton className="w-full justify-start" />
           {showSettings ? (
             <Link
               href="/app/settings"
