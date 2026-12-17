@@ -30,7 +30,7 @@ const BLOOD_GROUPS: Record<string, string> = {
 function bloodGroup(value: string) {
   if (value === "not_answered") return <NotAnswered />;
   if (value === "not_known") return "I don't know";
-  return <span className="font-[var(--fm)] font-medium">{BLOOD_GROUPS[value] ?? value}</span>;
+  return <span className="font-[family-name:var(--fm)] font-medium">{BLOOD_GROUPS[value] ?? value}</span>;
 }
 
 function pregnancy(value: string) {

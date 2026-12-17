@@ -73,7 +73,7 @@ export function JoinShell({
           <Link href="/app" className="block pb-5" aria-label="Pronoia, Home">
             <Wordmark tone="light" overlap={0.13} className="block w-[170px]" />
           </Link>
-          <p className="max-w-[22ch] font-[var(--fh)] text-[length:var(--t-card)] leading-[1.3] font-extrabold">
+          <p className="max-w-[22ch] font-[family-name:var(--fh)] text-[length:var(--t-card)] leading-[1.3] font-extrabold">
             {lead}
           </p>
           <ol className="mt-7 grid gap-0.5">
@@ -85,7 +85,7 @@ export function JoinShell({
                   key={s.n}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "flex min-h-[52px] items-center gap-3.5 rounded-[var(--r-btn)] px-2.5 py-1.5 font-[var(--fh)] text-[length:var(--base)] leading-[1.2] font-extrabold",
+                    "flex min-h-[52px] items-center gap-3.5 rounded-[var(--r-btn)] px-2.5 py-1.5 font-[family-name:var(--fh)] text-[length:var(--base)] leading-[1.2] font-extrabold",
                     s.later && "text-[var(--on-dark-muted)]",
                     isCurrent && "bg-[color-mix(in_srgb,var(--on-dark)_13%,transparent)]",
                   )}
@@ -103,7 +103,7 @@ export function JoinShell({
                     {s.label}
                     {done ? <span className="sr-only">, done</span> : null}
                     {s.later ? (
-                      <small className="mt-0.5 block font-[var(--fb)] text-[length:var(--t-small)] font-normal text-[var(--on-dark-muted)]">
+                      <small className="mt-0.5 block font-[family-name:var(--fb)] text-[length:var(--t-small)] font-normal text-[var(--on-dark-muted)]">
                         Later, from Record
                       </small>
                     ) : null}
@@ -134,7 +134,7 @@ export function JoinShell({
               {current ? (
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline gap-2 overflow-hidden text-[length:var(--t-small)] whitespace-nowrap">
-                    <b className="shrink-0 font-[var(--fh)] font-extrabold">
+                    <b className="shrink-0 font-[family-name:var(--fh)] font-extrabold">
                       Step <span className="num">{current.n}</span> of <span className="num">{TOTAL}</span>
                     </b>
                     <span className="truncate text-[var(--muted-foreground)] max-[400px]:hidden">
@@ -154,7 +154,7 @@ export function JoinShell({
                   </div>
                 </div>
               ) : (
-                <p className="mr-auto min-w-0 flex-1 font-[var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold [overflow-wrap:anywhere]">
+                <p className="mr-auto min-w-0 flex-1 font-[family-name:var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold max-[359px]:text-[17px]">
                   {title}
                 </p>
               )}
@@ -162,7 +162,7 @@ export function JoinShell({
               <Link
                 href="/app/emergency"
                 aria-label={`Emergency, local number ${localNumber}`}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--r-btn)] bg-[var(--emergency)] pr-1.5 pl-3.5 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold whitespace-nowrap text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--r-btn)] bg-[var(--emergency)] pr-1.5 pl-3.5 font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold whitespace-nowrap text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
               >
                 Emergency
                 <span className="num rounded-[6px] bg-[var(--emergency-pressed)] px-1.5 py-1 text-[13px] leading-none font-medium">

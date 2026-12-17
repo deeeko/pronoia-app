@@ -3,27 +3,32 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, House, IdCard, Settings, Siren } from "lucide-react";
+import { Activity, Clock, House, Settings, Siren, SquarePlus } from "lucide-react";
 import { Wordmark } from "@/components/landing/wordmark";
-import { SignOutButton } from "@/components/public/sign-out-button";
 import { cn } from "@/lib/utils";
 
 /*
- * The app shell (UI-BRIEF section 2):
- * - top bar on every owner screen: logo tile (32px) and the screen title on the
- *   left; the red Emergency button and the local emergency number in small DM
- *   Mono on the right. The red button never asks for a code or a sign-in.
- * - bottom menu on phones: Home, Record, Daily, Emergency. Settings is reached
- *   from Home's top right.
- * - left rail with the wordmark on laptops.
+ * The app shell (UI-BRIEF section 2, approved design 07-dashboard):
+ * - top bar on every owner screen: logo tile (32px, phones) and the screen title
+ *   on the left; the red Emergency button with the local number as a DM Mono tag
+ *   on the right. The red button never asks for a code or a sign-in. Home also
+ *   has Settings at its top right.
+ * - bottom menu on phones: Home, Record, Daily, Emergency.
+ * - left rail on laptops: the wordmark on the dark band, the four plus Timeline,
+ *   and Settings at the foot. The Guides link stays hidden until phase F
+ *   (PHASE-B-DECISIONS 4). Sign out lives in Settings.
  * - a slim offline band under the top bar when there is no connection.
  */
 
 const NAV = [
   { href: "/app", label: "Home", icon: House, match: (p: string) => p === "/app" },
-  { href: "/app/record", label: "Record", icon: IdCard, match: (p: string) => p.startsWith("/app/record") },
+  { href: "/app/record", label: "Record", icon: SquarePlus, match: (p: string) => p.startsWith("/app/record") },
   { href: "/app/daily", label: "Daily", icon: Activity, match: (p: string) => p.startsWith("/app/daily") },
   { href: "/app/emergency", label: "Emergency", icon: Siren, match: (p: string) => p.startsWith("/app/emergency") },
+] as const;
+
+const RAIL_EXTRA = [
+  { href: "/app/timeline", label: "Timeline", icon: Clock, match: (p: string) => p.startsWith("/app/timeline") },
 ] as const;
 
 function titleFor(pathname: string): string {
@@ -67,6 +72,11 @@ export function OfflineBand({ className }: { className?: string }) {
   );
 }
 
+const railLink =
+  "relative flex min-h-12 items-center gap-3 rounded-[var(--r-btn)] px-3 font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold text-[var(--on-dark)] transition-colors hover:bg-[color-mix(in_srgb,var(--on-dark)_9%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)]";
+const railActive =
+  "bg-[color-mix(in_srgb,var(--on-dark)_13%,transparent)] before:absolute before:top-2.5 before:bottom-2.5 before:-left-3.5 before:w-1 before:rounded-r-[3px] before:bg-[var(--highlight)] before:content-['']";
+
 export function AppShell({
   children,
   title,
@@ -80,105 +90,106 @@ export function AppShell({
 }) {
   const pathname = usePathname() ?? "/app";
   const screenTitle = title ?? titleFor(pathname);
+  const settingsActive = pathname.startsWith("/app/settings");
 
   return (
     <div className="min-h-svh bg-[var(--bg)] text-[var(--primary)]">
-      {/* Laptop left rail */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col border-r border-[var(--border)] bg-[var(--surface)] px-5 py-6 lg:flex">
-        <Link href="/app" className="flex min-h-11 items-center gap-2.5" aria-label="Pronoia, Home">
-          <svg viewBox="0 0 1024 1024" aria-hidden="true" className="size-8 shrink-0">
-            <use href="#logo" />
-          </svg>
-          <Wordmark align overlap={0.13} className="w-[132px]" />
+      <a className="skip" href="#main">
+        Skip to the content
+      </a>
+
+      {/* Laptop left rail, on the dark band */}
+      <aside
+        className="fixed inset-y-0 left-0 z-40 hidden w-[252px] flex-col px-3.5 pt-[22px] pb-[18px] text-[var(--on-dark)] lg:flex"
+        style={{ background: "var(--band)" }}
+      >
+        <Link
+          href="/app"
+          className="block rounded-[var(--r-btn)] px-2.5 pt-1 pb-[26px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)]"
+          aria-label="Pronoia, Home"
+        >
+          <Wordmark tone="light" overlap={0.13} className="block w-[150px]" />
         </Link>
-        <nav aria-label="Main" className="mt-8 grid gap-1">
-          {NAV.map((item) => {
+        <nav aria-label="Main" className="grid gap-1">
+          {[...NAV, ...RAIL_EXTRA].map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
-            const emergency = item.label === "Emergency";
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 items-center gap-3 rounded-[var(--r-btn)] px-3 font-[var(--fh)] text-[length:var(--base)] font-extrabold transition-colors",
-                  active && "bg-[var(--sea-tint)]",
-                  !active && "hover:bg-[var(--muted)]",
-                  emergency && "text-[var(--primary)]",
-                )}
+                className={cn(railLink, active && railActive)}
               >
-                <Icon
-                  aria-hidden="true"
-                  className={cn("size-5", emergency && "text-[var(--emergency)]")}
-                />
+                <Icon aria-hidden="true" className="size-5" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <div className="mt-auto grid gap-3">
-          <Link
-            href="/app/emergency"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-[var(--r-btn)] bg-[var(--emergency)] px-4 font-[var(--fh)] text-[length:var(--base)] font-extrabold text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-          >
-            <Siren aria-hidden="true" className="size-5" />
-            Emergency
-          </Link>
-          <p className="text-center text-[length:var(--t-small)] text-[var(--muted-foreground)]">
-            Local number <span className="font-[var(--fm)] font-medium">{localNumber}</span>
-          </p>
-          <SignOutButton className="w-full justify-start" />
-          {showSettings ? (
+        {showSettings ? (
+          <div className="mt-auto grid gap-1 border-t border-[var(--line-dark)] pt-3.5">
             <Link
               href="/app/settings"
-              className="flex min-h-11 items-center gap-3 rounded-[var(--r-btn)] px-3 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold hover:bg-[var(--muted)]"
+              aria-current={settingsActive ? "page" : undefined}
+              className={cn(railLink, settingsActive && railActive)}
             >
               <Settings aria-hidden="true" className="size-5" />
               Settings
             </Link>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </aside>
 
-      <div className="lg:pl-[240px]">
+      <div className="lg:pl-[252px]">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur-sm">
-          <div className="mx-auto flex h-16 w-full max-w-[960px] items-center gap-3 px-4">
-            <Link href="/app" aria-label="Pronoia, Home" className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 lg:hidden">
-              <svg viewBox="0 0 1024 1024" aria-hidden="true" className="size-8 shrink-0">
+        <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)]">
+          <div className="flex min-h-16 w-full items-center gap-3 px-4 py-2.5 lg:px-8">
+            <Link
+              href="/app"
+              aria-label="Pronoia, Home"
+              className="flex size-11 shrink-0 items-center justify-center lg:hidden"
+            >
+              <svg viewBox="0 0 1024 1024" aria-hidden="true" className="size-8">
                 <use href="#logo" />
               </svg>
             </Link>
-            <h1 className="min-w-0 flex-1 truncate font-[var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold">
+            <h1
+              className={cn(
+                /* Titles wrap only between words; below 360 the title is a little
+                   smaller so a single word ("Timeline") still fits on its own line. */
+                "min-w-0 flex-1 font-[family-name:var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold max-[359px]:text-[17px]",
+                /* On Home at 320 wide there is no room beside Settings and the red
+                   button: the title stays for screen readers but is not drawn. */
+                showSettings && screenTitle === "Home" && "max-[359px]:[clip-path:inset(50%)]",
+              )}
+            >
               {screenTitle}
             </h1>
-            {showSettings && pathname === "/app" ? (
+            {showSettings && screenTitle === "Home" ? (
               <Link
                 href="/app/settings"
                 aria-label="Settings"
-                className="inline-flex size-11 items-center justify-center rounded-[var(--r-btn)] hover:bg-[var(--muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--r-btn)] hover:bg-[var(--sea-tint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
               >
-                <Settings aria-hidden="true" className="size-5" />
+                <Settings aria-hidden="true" className="size-6" />
               </Link>
             ) : null}
-            <div className="flex flex-col items-end lg:hidden">
-              <Link
-                href="/app/emergency"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[var(--r-btn)] bg-[var(--emergency)] px-3.5 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-              >
-                <Siren aria-hidden="true" className="size-4" />
-                Emergency
-              </Link>
-              <span className="mt-0.5 pr-1 font-[var(--fm)] text-[11px] leading-none font-medium text-[var(--muted-foreground)] [font-feature-settings:'tnum'_1,'zero'_1]">
+            <Link
+              href="/app/emergency"
+              aria-label={`Emergency, local number ${localNumber}`}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[var(--r-btn)] bg-[var(--emergency)] pr-1.5 pl-3.5 font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold whitespace-nowrap text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            >
+              Emergency
+              <span className="num rounded-[6px] bg-[var(--emergency-pressed)] px-1.5 py-1 text-[13px] leading-none font-medium">
                 {localNumber}
               </span>
-            </div>
+            </Link>
           </div>
           <OfflineBand />
         </header>
 
-        <main className="mx-auto w-full max-w-[960px] px-4 pt-5 pb-28 lg:px-8 lg:pt-8 lg:pb-16">
+        <main id="main" className="mx-auto w-full max-w-[1024px] px-4 pt-6 pb-28 lg:px-8 lg:pt-8 lg:pb-16">
           {children}
         </main>
       </div>
@@ -198,16 +209,19 @@ export function AppShell({
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-16 flex-col items-center justify-center gap-1 px-1 font-[var(--fh)] text-[length:var(--t-small)] leading-none font-extrabold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ring)]",
-                    active ? "bg-[var(--sea-tint)]" : "hover:bg-[var(--muted)]",
-                    emergency && "text-[var(--primary)]",
-                  )}
+                  className="group flex min-h-16 flex-col items-center justify-center gap-1 px-1 font-[family-name:var(--fh)] text-[13px] leading-none font-extrabold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ring)]"
                 >
-                  <Icon
-                    aria-hidden="true"
-                    className={cn("size-6", emergency && "text-[var(--emergency)]")}
-                  />
+                  <span
+                    className={cn(
+                      "flex h-8 w-12 items-center justify-center rounded-full transition-colors",
+                      active ? "bg-[var(--sea-tint)]" : "group-hover:bg-[var(--muted)]",
+                    )}
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      className={cn("size-[22px]", emergency && "text-[var(--emergency)]")}
+                    />
+                  </span>
                   {item.label}
                 </Link>
               </li>

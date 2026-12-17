@@ -39,14 +39,14 @@ export function Timer({
   return (
     <div className={cn("inline-flex flex-col", className)}>
       {label ? (
-        <span className="font-[var(--fh)] text-[length:var(--t-small)] font-extrabold">
+        <span className="font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold">
           {label}
         </span>
       ) : null}
       <span
         aria-hidden="true"
         className={cn(
-          "font-[var(--fm)] leading-none font-medium [font-feature-settings:'tnum'_1,'zero'_1] tabular-nums",
+          "font-[family-name:var(--fm)] leading-none font-medium [font-feature-settings:'tnum'_1] tabular-nums",
           sizes[size],
         )}
       >

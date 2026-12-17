@@ -25,8 +25,8 @@ export function ScoreBadge({
         className,
       )}
     >
-      <div className="font-[var(--fh)] text-[length:var(--t-small)] font-extrabold">{label}</div>
-      <div className="mt-1 font-[var(--fm)] text-[length:var(--t-section)] leading-tight font-medium [font-feature-settings:'tnum'_1,'zero'_1] tabular-nums">
+      <div className="font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold">{label}</div>
+      <div className="mt-1 font-[family-name:var(--fm)] text-[length:var(--t-section)] leading-tight font-medium [font-feature-settings:'tnum'_1] tabular-nums">
         {value} <span className="text-[length:var(--base)]">± {range} {unit}</span>
       </div>
     </div>

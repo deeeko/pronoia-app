@@ -35,7 +35,7 @@ export type BodyActions = {
   saveBody: (patch: BodyPatch) => Promise<SaveResult>;
 };
 
-const LABEL = "font-[var(--fh)] text-[length:var(--base)] font-extrabold";
+const LABEL = "font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold";
 const HINT = "text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]";
 const FIELD_BOX =
   "flex h-[52px] items-center overflow-hidden rounded-[var(--r-btn)] border-[1.5px] border-[var(--input)] bg-[var(--surface)] focus-within:border-2 focus-within:border-[var(--text)]";
@@ -44,7 +44,7 @@ const INPUT =
   "h-full min-w-0 flex-1 bg-transparent px-3.5 text-[length:var(--base)] text-[var(--primary)] outline-none placeholder:text-[var(--muted-foreground)]";
 /* One width for all three pickers so they line up down the screen. */
 const SELECT =
-  "h-full w-[112px] shrink-0 cursor-pointer appearance-none border-0 border-l-[1.5px] border-[var(--border)] bg-[var(--bg)] pr-8 pl-3.5 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] outline-none focus-visible:bg-[var(--muted)]";
+  "h-full w-[112px] shrink-0 cursor-pointer appearance-none border-0 border-l-[1.5px] border-[var(--border)] bg-[var(--bg)] pr-8 pl-3.5 font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] outline-none focus-visible:bg-[var(--muted)]";
 const CHEVRON =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23004E64' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")";
 const SELECT_STYLE: React.CSSProperties = {
@@ -364,7 +364,7 @@ export function BodyForm({ initial, actions }: { initial: InitialBody; actions: 
       <div className="grid gap-1.5">
         <label htmlFor="waist" className={LABEL}>
           Waist{" "}
-          <small className="ml-1.5 font-[var(--fb)] text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)]">
+          <small className="ml-1.5 font-[family-name:var(--fb)] text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)]">
             Optional
           </small>
         </label>
@@ -414,7 +414,7 @@ export function BodyForm({ initial, actions }: { initial: InitialBody; actions: 
             aria-expanded={showWorking}
             aria-controls="bodyWorking"
             onClick={() => setShowWorking((v) => !v)}
-            className="inline-flex min-h-11 items-center justify-self-start font-[var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] underline decoration-2 underline-offset-4"
+            className="inline-flex min-h-11 items-center justify-self-start font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] underline decoration-2 underline-offset-4"
           >
             {showWorking ? "Hide the working" : "Show the working"}
           </button>
@@ -472,7 +472,7 @@ function ResultCard({ title, result }: { title: string; result: BodyResult }) {
 function Working({ result, inputs }: { result: Exclude<BodyResult, { status: "missing" }>; inputs: string | null }) {
   return (
     <div className="grid gap-1">
-      <b className="font-[var(--fh)] text-[length:var(--t-small)] font-extrabold">{result.formula.name}</b>
+      <b className="font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold">{result.formula.name}</b>
       <p>
         <span className="num">{result.formula.expression}</span>
       </p>

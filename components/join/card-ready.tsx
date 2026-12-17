@@ -25,6 +25,12 @@ export function CardReady({ front, qrText, printed }: { front: CardFront; qrText
 
   const foot = `Printed ${printed} · Scan for first aid`;
 
+  /* Safe with any font, even a fallback: a long label wraps inside its button
+     (which grows taller) instead of running out of it. The buttons use the
+     body face (Nunito Sans) like the card's text. */
+  const wrapSafe = "h-auto min-h-12 min-w-0 whitespace-normal py-2.5 text-center leading-[1.2] font-bold";
+  const bodyFace = { fontFamily: "var(--fb)" } as const;
+
   const lockScreen = async () => {
     if (busy) return;
     setBusy(true);
@@ -58,13 +64,19 @@ export function CardReady({ front, qrText, printed }: { front: CardFront; qrText
         type="button"
         aria-pressed={back}
         onClick={() => setBack((b) => !b)}
-        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-3.5")}
+        style={bodyFace}
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), wrapSafe, "mt-3.5 min-h-11")}
       >
         Turn the card over
       </button>
 
       <div className="mt-7 grid max-w-[520px] gap-3 min-[600px]:grid-cols-2">
-        <button type="button" onClick={() => window.print()} className={cn(buttonVariants({ variant: "outline" }))}>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          style={bodyFace}
+          className={cn(buttonVariants({ variant: "outline" }), wrapSafe)}
+        >
           <Printer aria-hidden="true" />
           Print it
         </button>
@@ -72,12 +84,17 @@ export function CardReady({ front, qrText, printed }: { front: CardFront; qrText
           type="button"
           onClick={lockScreen}
           disabled={busy}
-          className={cn(buttonVariants({ variant: "outline" }))}
+          style={bodyFace}
+          className={cn(buttonVariants({ variant: "outline" }), wrapSafe)}
         >
           <ImageIcon aria-hidden="true" />
           {busy ? "Making the picture…" : "Make it your lock screen"}
         </button>
-        <Link href="/app" className={cn(buttonVariants({ variant: "default" }), "min-[600px]:col-span-2")}>
+        <Link
+          href="/app"
+          style={bodyFace}
+          className={cn(buttonVariants({ variant: "default" }), wrapSafe, "min-[600px]:col-span-2")}
+        >
           Go to Home
         </Link>
       </div>

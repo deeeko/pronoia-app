@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * Labels are Nunito 800 and never wrap. Targets are 44, 48 or 64 tall.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--r-btn)] border-[1.5px] border-transparent bg-clip-padding px-5 font-[var(--fh)] text-[length:var(--base)] leading-none font-extrabold tracking-[0] outline-none select-none transition-[transform,background-color,color,border-color] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-[var(--destructive)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--r-btn)] border-[1.5px] border-transparent bg-clip-padding px-5 font-[family-name:var(--fh)] text-[length:var(--base)] leading-none font-extrabold tracking-[0] outline-none select-none transition-[transform,background-color,color,border-color] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-[var(--destructive)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {

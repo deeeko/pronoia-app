@@ -63,7 +63,7 @@ export function SharingForm({
                   className="tick-box"
                 />
                 <span className="min-w-0">
-                  <b className="block font-[var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold">
+                  <b className="block font-[family-name:var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold">
                     {SHARE_LABELS[key]}
                   </b>
                   <small
@@ -84,7 +84,7 @@ export function SharingForm({
       </div>
 
       <section aria-labelledby="pv-title" className="min-[1180px]:sticky min-[1180px]:top-24">
-        <h2 id="pv-title" className="mb-2.5 font-[var(--fh)] text-[length:var(--base)] font-extrabold">
+        <h2 id="pv-title" className="mb-2.5 font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold">
           Your card, as it will look
         </h2>
         <div className="wallet app-card mx-0 max-w-[440px]" aria-live="polite">

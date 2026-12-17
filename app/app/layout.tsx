@@ -4,6 +4,7 @@ import { BrandDefs } from "@/components/landing/brand-defs";
 import { AppShell } from "@/components/ui/app-shell";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getMyProfile, localNumberFor } from "@/lib/data/profile";
 
 export const metadata: Metadata = {
   title: "Pronoia",
@@ -25,10 +26,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: consented } = await supabase.rpc("has_consented");
   if (consented !== true) redirect("/consent");
 
+  const profile = await getMyProfile();
+
   return (
     <>
       <BrandDefs />
-      <AppShell>{children}</AppShell>
+      <AppShell localNumber={localNumberFor(profile?.home_country)}>{children}</AppShell>
     </>
   );
 }

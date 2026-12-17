@@ -78,7 +78,7 @@ flowchart LR
 
 One codebase for phone and desktop (Next.js App Router, React, TypeScript in strict mode), installable as a web app. Vercel hosts it and runs the server routes. The service worker caches the app shell, first-aid steps, the emergency card and the local numbers so they work with no signal.
 
-What is in place now (phases B1 and B2):
+What is in place now (phases B1 to B3):
 
 - **App Router, server first.** Protected screens under `app/app/` and the joining screens under `app/join/` are Server Components. Their layouts (`app/app/layout.tsx`, `app/join/layout.tsx`) check the session and consent on the server before anything renders, so a signed-out visitor never sees a flash of the app.
 - **Session keeper (`proxy.ts`).** This is the Next.js 16 replacement for `middleware.ts`. It runs on every page request (skipping static assets), refreshes the Supabase session if it has expired, and passes the updated cookies to both the browser and the downstream server components. When Supabase is not configured yet it does nothing, so the site still builds and renders.
@@ -298,7 +298,7 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 | Phase | What | Tier | Status |
 | --- | --- | --- | --- |
 | **A** | Project set-up, design system, app shell, landing page, public pages | T1 | **Done** |
-| **B** | Sign-in, consent, profile steps 1, 2, 3 and 8, dashboard, timeline | T1 | In progress (B1 done: sign-in, database, protected app, consent; B2 done: joining steps 1, 2, 3 and 8, emergency card, body formulas, migration 0002) |
+| **B** | Sign-in, consent, profile steps 1, 2, 3 and 8, dashboard, timeline | T1 | **Done** (B1: sign-in, database, protected app, consent; B2: joining steps 1, 2, 3 and 8, emergency card, body formulas, migration 0002; B3: Home dashboard, timeline, polish fixes) |
 | **C** | Emergency on the owner's phone, emergency card, bystander view | T1 | Planned |
 | **D** | Daily: quick log, activity, meals, weekly target | T1 | Planned |
 | **E** | Live on Vercel, Google sign-in published, polish pass (Tier 1 done) | T1 | Planned |
@@ -336,6 +336,47 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 - **Fixes**: the landing services section no longer touches detached panels or tabs on unmount, and the sign-in page no longer shows the spark twice on laptops.
 - **Tests and checks**: verified in a real browser at 320–1920 wide, including the card print-out and lock-screen picture.
 
+### What phase B3 contains
+
+**Home, the dashboard (`/app`).** `app/app/page.tsx` reads the owner's identity, profile, essential counts, severe-allergy count and active card, and hands them to `components/home/dashboard.tsx`; the wording and arithmetic live in `lib/home.ts` (pure functions, so nothing invents a number). The page is one column on phones and two on laptops (Log your day and This week on the left, Your record and Emergency on the right).
+
+| Card | What it reads | Until phase D |
+| --- | --- | --- |
+| Greeting (`components/home/today.tsx`) | "Good morning / afternoon / evening" from the owner's own clock, the first name from the Google name, today's date ("Thu 17 Dec") in DM Mono | The greeting shows "Hello" and the date is blank until the browser takes over; the server cannot know the time zone |
+| Pick up where you left off | Shown only while joining is unfinished: "Step N of 8, <step>" from the first needed step not done yet, linking to `resumePath()` | — |
+| Log your day | The quick-log textarea and mic button | Both are disabled, with "Logging opens soon." and a disabled **Log it**; quick log arrives in phase D |
+| This week | Active minutes against the 150-minute weekly target, a progress bar, Mon–Sun bars with a leaf dot over today, meals logged, days logged | Every number is a real zero and the bars are empty, with "Nothing logged this week yet. Your days show here once logging opens." |
+| Your record | Record progress from `profiles.profile_steps_completed` ("N of 8 steps", percent, bar), blood group, allergies (with "three severe" wording from `allergiesValue()`), medicines and conditions; "Next: …" names the first step not done, or "Open your record" when all eight are done; links to `/app/record` | Any essential not filled in reads "Not answered" in italic, never a blank |
+| Emergency | The red Emergency button to `/app/emergency`, the local number from the home country's region pack ("Local number, Nigeria", or "Local number" for the global default), and the card tile to `/join/ready` showing "Printed Dec 2026" or "Not made yet" | — |
+
+The Guides link in the rail and the "Take a short look round" card stay hidden until phase F (PHASE-B-DECISIONS 4). Phones have no Timeline in the bottom menu, so Home adds a quiet underlined **See your timeline** link under This week, on phones only (hidden from 1024 wide up, where Timeline is in the left rail); it keeps a 44px tap target.
+
+**Timeline (`/app/timeline`).** `lib/timeline.ts` maps every row of `timeline_events` to screen wording (PHASE-B-DECISIONS 5), newest first, and `components/app/timeline.tsx` draws the list. The page reads every event for the signed-in owner (row-level security scopes it), plus the owner's essential counts and sharing ticks for the detail lines.
+
+| Database kind (and trigger summary) | Screen title | Detail line |
+| --- | --- | --- |
+| `consent` ("Consent agreed") | You joined Pronoia | Record · consent given |
+| `body` ("Body saved") | Body measures saved | Record · height and weight |
+| `essentials` ("Emergency essentials saved") | Emergency essentials saved | Record · counts of the owner's listed allergies, medicines, conditions and devices ("Record · 6 allergies, 3 medicines"); "Record · none listed" when none |
+| `card` ("Emergency card made") | Your emergency card was made | "Shows blood group and allergies", built from the owner's sharing ticks ("Shows nothing yet" when none is ticked) |
+| `profile` ("Profile step saved") | Profile step saved | Record · profile |
+| Later-phase kinds (`meal`, `activity`, `sleep`, `reading`, `daily`; `drill`, `incident`, `emergency`; `card_scan`, `scan`; `lab_report`, `lab`) | The row's own summary | Daily, Emergency, Card scan or Lab report |
+
+- **Filters:** pills for All, Daily, Record, Emergencies and drills, Card scans and Lab reports (`role="group"`, `aria-pressed`). On phones the row scrolls sideways edge to edge; on laptops it sits in the content column. A filter with no events shows the empty state.
+- **Days:** events are grouped by the day they happened in the owner's own time zone: "Today" and "Yesterday" with the date ("Wed 16 Dec"), older days by weekday name with the date ("14 Dec"), the date in DM Mono. The first paint uses UTC so server and browser agree, then switches to the owner's clock once the page is in the browser, as on Home. Times are 24-hour ("08:15") in DM Mono.
+- **Rows:** an icon tile (leaf tint for daily logs, sea tint for record, card scans and lab reports, red tint for emergencies and drills, the logo tile with the spark for the card), a Nunito 800 title, one small detail line, the time and a chevron. Each row is a link: record events open `/app/record`, the card opens `/join/ready`, daily logs open `/app/daily`, emergencies and drills open `/app/emergency`, card scans open `/app/settings` and lab reports open `/app/record`.
+- **Empty state:** the logo tile (gently floating; stopped under reduced motion), "Nothing here yet", "Everything you log, save or scan shows up here, newest first." and the button **Log your first day** to `/app`.
+
+**Polish fixes in B3.**
+
+- Top bar titles on every app and joining screen wrap only between words, never mid-word; below 360 wide the title is 17px so a single word such as "Timeline" still fits on one line. The Home title stays hidden below 360 wide (kept for screen readers) because there is no room beside Settings and the red Emergency button.
+- The slashed-zero request was removed from every number (CSS `font-variant-numeric: tabular-nums` and `font-feature-settings: "tnum" 1` only). DM Mono's own zero is slashed by design and the font has no plain-zero alternate, so the owner keeps DM Mono as it is.
+- `/join/ready`: the card faces and their buttons use Nunito Sans (700 on buttons) explicitly; every button wraps its label and grows taller instead of overflowing ("Make it your lock screen" wraps on laptops).
+- The `@media print` rules use palette colours: `var(--border)` for the cut line and `var(--muted-foreground)` for the note.
+- `docs/DESIGN-LANGUAGE.md` updated for plain zeros.
+
+**Checks:** verified in Chrome at 320, 390 and 1440 wide with the gitignored preview pages (`app/preview-home-tmp`, `app/preview-timeline-tmp`, `app/preview-join-tmp`): no sideways scroll, no console errors, filters and the empty state on a filter with no events, card front and back fonts, button wrapping and print colours.
+
 ### Routes built so far
 
 | Route | What | Access |
@@ -354,7 +395,9 @@ The build follows `design-reference/UI-BRIEF.md`, phases A to G. Every screen in
 | `/join/3` | Joining step 3, Emergency essentials: blood group, allergies, medicines, conditions, implants and devices, pregnancy | Signed-in owner with consent |
 | `/join/8` | Joining step 8, What a stranger sees: one tick per essential, live card preview; "Make my card" creates the card and goes to `/join/ready` | Signed-in owner with consent |
 | `/join/ready` | Your card is ready: the card (turn it over), Print it, Make it your lock screen, Go to Home | Signed-in owner with consent and an active card (otherwise `/join/8`) |
-| `/app` | Owner app shell (Home: greeting, essentials summary); `/app/record`, `/app/daily`, `/app/emergency`, `/app/settings`, `/app/timeline` | Signed-in owner with consent (otherwise `/signin` or `/consent`) |
+| `/app` | Home dashboard (greeting, quick log, This week, Your record, Emergency; quiet "See your timeline" link on phones) | Signed-in owner with consent (otherwise `/signin` or `/consent`) |
+| `/app/timeline` | Timeline: every event from `timeline_events` newest first, grouped by day, with filter pills and the empty state | Signed-in owner with consent |
+| `/app/record`, `/app/daily`, `/app/emergency`, `/app/settings` | Record (emergency essentials summary), Daily (empty until phase D), Emergency (local number and call), Settings (account and sign out) | Signed-in owner with consent |
 | any other path | Custom 404 page | Public |
 
 ## Run it locally
@@ -425,7 +468,8 @@ With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL"
 | `app/` | Routes and screens (`page.tsx`, `signin/`, `help/`, `privacy/`, `terms/`, `cookies/`, `app/`, `consent/`, `join/` with steps `1/`, `2/`, `3/`, `8/` and `ready/` plus `actions.ts`, `not-found.tsx`, `auth/google/`, `auth/callback/`, `auth/signout/`) |
 | `proxy.ts` | Next.js 16 session keeper: refreshes the Supabase session on every request |
 | `components/ui/` | shadcn/ui components and Pronoia's own UI primitives (dock, buttons, input, code entry, urgency badge, score badge, step progress, notice, timer, permission ask, states, tags, tiles, rows, charts, app shell, join shell, consent content and form) |
-| `components/app/` | Owner-app pieces (`essentials-summary.tsx`) |
+| `components/app/` | Owner-app pieces (`essentials-summary.tsx`, `timeline.tsx`) |
+| `components/home/` | Home dashboard pieces (`dashboard.tsx`, `today.tsx`) |
 | `components/join/` | Joining step forms and pieces (`identity-form.tsx`, `body-form.tsx`, `essentials-form.tsx`, `sharing-form.tsx`, `card-ready.tsx`, `join-footer.tsx`, `save-status.tsx`) |
 | `components/card/` | Emergency card faces (`card-faces.tsx`), QR code (`qr.tsx`), lock-screen picture (`lock-screen.ts`), brand spark (`spark.tsx`) |
 | `components/landing/` | Landing page sections: wordmark, hero, care orbit, statement, services with scenes and phone screens, emergency card, response team, country switcher, promises, header, footer, panels |
@@ -441,7 +485,7 @@ With the Supabase CLI, `supabase db push`; or with `psql`, `psql "$DATABASE_URL"
 | `offline/` | On-device store and the write queue |
 | `db/` | SQL migrations (`migrations/`), policies and seed data for tests; notes in `db/README.md` |
 | `tests/` | Reference vectors, rule cases, end-to-end flows |
-| `lib/` | Shared helpers and data (`utils.ts`, `regions.ts`, `landing-data.ts`, `consent.ts`, `identity.ts`, `body.ts`, `essentials.ts`, `card.ts`, `joining.ts`, `medicines.ts`, `site.ts`, `supabase/` config and browser/server clients, `data/profile.ts`, `data/essentials.ts`, `data/card.ts` owner reads) |
+| `lib/` | Shared helpers and data (`utils.ts`, `regions.ts`, `landing-data.ts`, `consent.ts`, `identity.ts`, `body.ts`, `essentials.ts`, `card.ts`, `joining.ts`, `medicines.ts`, `site.ts`, `home.ts`, `timeline.ts`, `supabase/` config and browser/server clients, `data/profile.ts`, `data/essentials.ts`, `data/card.ts` owner reads) |
 | `docs/` | `DESIGN-LANGUAGE.md`, `PHASE-B-DECISIONS.md` |
 | `public/` | `logo.svg` |
 

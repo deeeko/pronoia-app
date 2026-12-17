@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * Six-digit code entry (UI-BRIEF 1.4): six boxes in two groups of three with a
- * gap between, DM Mono with a slashed zero. Paste fills all six.
+ * gap between, DM Mono with plain zeros. Paste fills all six.
  */
 type CodeEntryProps = {
   value: string;
@@ -34,7 +34,7 @@ export function CodeEntry({
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div className="grid gap-2">
-      <label htmlFor={id} className="font-[var(--fh)] text-[length:var(--base)] font-extrabold">
+      <label htmlFor={id} className="font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold">
         {label}
       </label>
       <InputOTP
@@ -93,7 +93,7 @@ function CodeSlot({ index, invalid }: { index: number; invalid: boolean }) {
     <InputOTPSlot
       index={index}
       className={cn(
-        "size-auto h-14 w-12 rounded-[var(--r-btn)] border-[1.5px] border-[var(--input)] bg-[var(--surface)] font-[var(--fm)] text-[length:var(--t-card)] font-medium text-[var(--primary)] first:rounded-[var(--r-btn)] first:border-[1.5px] last:rounded-[var(--r-btn)] [font-feature-settings:'tnum'_1,'zero'_1] data-[active=true]:border-2 data-[active=true]:border-[var(--text)] data-[active=true]:ring-0",
+        "size-auto h-14 w-12 rounded-[var(--r-btn)] border-[1.5px] border-[var(--input)] bg-[var(--surface)] font-[family-name:var(--fm)] text-[length:var(--t-card)] font-medium text-[var(--primary)] first:rounded-[var(--r-btn)] first:border-[1.5px] last:rounded-[var(--r-btn)] [font-feature-settings:'tnum'_1] data-[active=true]:border-2 data-[active=true]:border-[var(--text)] data-[active=true]:ring-0",
         invalid && "border-2 border-[var(--destructive)]",
       )}
     />

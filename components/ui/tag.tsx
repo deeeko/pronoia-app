@@ -20,7 +20,7 @@ export function Tag({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[var(--r-btn)] px-2 py-1.5 font-[var(--fh)] text-[length:var(--t-small)] leading-none font-extrabold whitespace-nowrap",
+        "inline-flex items-center rounded-[var(--r-btn)] px-2 py-1.5 font-[family-name:var(--fh)] text-[length:var(--t-small)] leading-none font-extrabold whitespace-nowrap",
         tones[tone],
         className,
       )}
@@ -47,7 +47,7 @@ export function Tile({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "flex min-h-[88px] min-w-[88px] flex-col items-center justify-center gap-2 rounded-[var(--r-btn)] border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-3 py-4 text-center font-[var(--fh)] text-[length:var(--base)] leading-tight font-extrabold text-[var(--primary)] transition-[background-color,border-color,transform] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 hover:border-[var(--text)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+        "flex min-h-[88px] min-w-[88px] flex-col items-center justify-center gap-2 rounded-[var(--r-btn)] border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-3 py-4 text-center font-[family-name:var(--fh)] text-[length:var(--base)] leading-tight font-extrabold text-[var(--primary)] transition-[background-color,border-color,transform] duration-200 ease-[var(--ease)] hover:-translate-y-0.5 hover:border-[var(--text)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
         selected && "border-2 border-[var(--text)] bg-[var(--sea-tint)]",
         className,
       )}

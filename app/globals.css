@@ -158,7 +158,7 @@
     background: var(--bg);
     color: var(--text);
     font: 400 var(--base) / 1.55 var(--fb);
-    font-variant-numeric: tabular-nums slashed-zero;
+    font-variant-numeric: tabular-nums;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
@@ -179,8 +179,8 @@
 @layer components {
   .num {
     font-family: var(--fm);
-    font-variant-numeric: tabular-nums slashed-zero;
-    font-feature-settings: "tnum" 1, "zero" 1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
   .h-display { font-size: var(--t-display); }
@@ -625,6 +625,8 @@
     position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden;
     -webkit-backface-visibility: hidden; overflow: hidden; padding: clamp(14px, 3vw, 24px);
     display: flex; flex-direction: column; gap: 10px;
+    /* The card's body text is always Nunito Sans, on screen and in print. */
+    font-family: var(--fb);
   }
   .front { background: var(--sheen), var(--tile); color: var(--on-dark); box-shadow: 16px 26px 44px -16px var(--lift); }
   .backf { background: var(--surface); border: 1px solid var(--border); transform: rotateY(180deg); box-shadow: -16px 26px 44px -16px var(--lift); }
@@ -826,6 +828,11 @@
 
   /* Print it: only the card, both sides at wallet size, side by side. */
   .card-print { display: none; }
+
+  /* Timeline empty state: the logo tile floats gently (decorative motion lives
+     in empty states only, and the reduced-motion rule below stops it). */
+  .motion .tl-art { animation: tlFloat 4s var(--ease) infinite alternate; }
+  @keyframes tlFloat { to { transform: translateY(-8px); } }
 }
 
 @media print {
@@ -841,7 +848,7 @@
   }
   .card-print-face {
     display: inline-block; position: relative; vertical-align: top;
-    width: 85.6mm; height: 53.98mm; border: 0.2mm dashed #8aa;
+    width: 85.6mm; height: 53.98mm; border: 0.2mm dashed var(--border);
   }
   .card-print-face + .card-print-face { border-left-style: solid; }
   .card-print .face {
@@ -852,7 +859,7 @@
   .card-print .ctop svg { width: 7mm; height: 7mm; filter: none; }
   .card-print .qr { width: 21mm; padding: 1.2mm; }
   .card-print .ess b { font-size: 20px; margin-bottom: 1mm; }
-  .card-print-note { margin-top: 4mm; font-size: 10px; color: #456; }
+  .card-print-note { margin-top: 4mm; font-size: 10px; color: var(--muted-foreground); }
 }
 
 /* Motion preferences: the motion class is only added when the visitor allows motion,

@@ -80,6 +80,16 @@ export async function getEssentialCounts(): Promise<EssentialCounts> {
   return { allergies, medications, conditions, devices };
 }
 
+/* How many of the owner's allergies are marked severe. */
+export async function getSevereAllergyCount(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("allergies")
+    .select("id", { count: "exact", head: true })
+    .eq("severity", "severe");
+  return count ?? 0;
+}
+
 /* The local emergency number from the owner's home country (region pack). */
 export function localNumberFor(homeCountry: string | null | undefined): string {
   return packByCode(homeCountry ?? "").numbers.main;

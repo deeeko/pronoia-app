@@ -1,54 +1,48 @@
-import Link from "next/link";
-import { EssentialsSummary } from "@/components/app/essentials-summary";
-import { SignOutButton } from "@/components/public/sign-out-button";
+import { HomeDashboard } from "@/components/home/dashboard";
+import { JOINING_STEPS } from "@/components/ui/join-shell";
+import { printedMonth } from "@/lib/card";
+import { getMyActiveCard } from "@/lib/data/card";
 import {
   EMPTY_ESSENTIALS,
   firstName,
   getEssentialCounts,
   getMyIdentity,
   getMyProfile,
+  getSevereAllergyCount,
 } from "@/lib/data/profile";
+import { EMPTY_WEEK } from "@/lib/home";
+import { REQUIRED_STEPS, resumePath, STEP_KEYS } from "@/lib/joining";
+import { packByCode } from "@/lib/regions";
 
 export default async function AppHomePage() {
-  const [identity, profile, counts] = await Promise.all([
+  const [identity, profile, counts, severeAllergies, card] = await Promise.all([
     getMyIdentity(),
     getMyProfile(),
     getEssentialCounts(),
+    getSevereAllergyCount(),
+    getMyActiveCard(),
   ]);
-  const name = firstName(identity?.full_name);
+
+  const steps = profile?.profile_steps_completed ?? [];
+  const resumeHref = resumePath(steps);
+  const resumeStep = REQUIRED_STEPS.find((n) => !steps.includes(STEP_KEYS[n]));
+  const resumeLabel = JOINING_STEPS.find((s) => s.n === resumeStep)?.label;
 
   return (
-    <div className="grid gap-5">
-      <div className="grid gap-1">
-        <h2 className="text-[length:var(--t-section)]">
-          {name ? `Hello, ${name}.` : "Hello."}
-        </h2>
-        <p className="text-[var(--muted-foreground)]">
-          This is your Pronoia home. Your record and your day live here.
-        </p>
-      </div>
-
-      <section
-        aria-labelledby="recordH"
-        className="grid gap-3 rounded-[var(--r-card)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="recordH" className="text-[length:var(--t-card)]">
-            Your record
-          </h3>
-          <Link
-            className="inline-flex min-h-11 items-center font-[var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] underline underline-offset-4"
-            href="/app/record"
-          >
-            Open your record
-          </Link>
-        </div>
-        <EssentialsSummary profile={profile ?? EMPTY_ESSENTIALS} counts={counts} />
-      </section>
-
-      <div className="flex justify-start lg:hidden">
-        <SignOutButton className="border border-[var(--border)] bg-[var(--surface)]" />
-      </div>
-    </div>
+    <HomeDashboard
+      firstName={firstName(identity?.full_name)}
+      essentials={profile ?? EMPTY_ESSENTIALS}
+      counts={counts}
+      severeAllergies={severeAllergies}
+      stepsCompleted={steps}
+      resume={
+        resumeHref && resumeStep
+          ? { href: resumeHref, label: `Step ${resumeStep} of 8${resumeLabel ? `, ${resumeLabel}` : ""}` }
+          : null
+      }
+      pack={packByCode(profile?.home_country ?? "")}
+      cardPrinted={card ? printedMonth(card.createdAt) : null}
+      week={EMPTY_WEEK}
+    />
   );
 }

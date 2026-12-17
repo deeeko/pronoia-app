@@ -92,11 +92,11 @@ export function HelpFlow() {
             ? "Emergency number for where you are"
             : `Emergency number in ${pack.country}`}
         </p>
-        <p className="font-[var(--fm)] text-[length:var(--t-display)] leading-none font-medium [font-feature-settings:'tnum'_1,'zero'_1] tabular-nums">
+        <p className="font-[family-name:var(--fm)] text-[length:var(--t-display)] leading-none font-medium [font-feature-settings:'tnum'_1] tabular-nums">
           {pack.numbers.main}
         </p>
         <a
-          className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[var(--r-btn)] bg-[var(--emergency)] px-6 font-[var(--fh)] text-[length:var(--t-card)] font-extrabold text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+          className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-[var(--r-btn)] bg-[var(--emergency)] px-6 font-[family-name:var(--fh)] text-[length:var(--t-card)] font-extrabold text-[var(--emergency-foreground)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
           href={`tel:${pack.numbers.main}`}
         >
           <Phone aria-hidden="true" className="size-6" />
@@ -117,11 +117,11 @@ export function HelpFlow() {
             <a
               key={label}
               href={`tel:${number}`}
-              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--r-btn)] bg-[var(--sea-tint)] px-2 py-3 text-center font-[var(--fh)] text-[length:var(--t-small)] leading-tight font-extrabold text-[var(--primary)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--r-btn)] bg-[var(--sea-tint)] px-2 py-3 text-center font-[family-name:var(--fh)] text-[length:var(--t-small)] leading-tight font-extrabold text-[var(--primary)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             >
               <Icon aria-hidden="true" className="size-5" />
               {label}
-              <span className="font-[var(--fm)] text-[length:var(--base)] font-medium">{number}</span>
+              <span className="font-[family-name:var(--fm)] text-[length:var(--base)] font-medium">{number}</span>
             </a>
           ))}
         </div>
@@ -157,7 +157,7 @@ export function HelpFlow() {
         )}
         {locationNote ? <Notice>{locationNote}</Notice> : null}
         <label className="grid gap-1.5">
-          <span className="font-[var(--fh)] text-[length:var(--t-small)] font-extrabold">
+          <span className="font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold">
             Country{detected ? " (set from your location)" : ""}
           </span>
           <select

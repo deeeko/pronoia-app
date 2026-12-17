@@ -41,7 +41,7 @@ const BOX = "rounded-[var(--r-card)] border bg-[var(--surface)] p-4";
 const BOX_SOME = "border-[var(--text)]";
 const BOX_QUIET = "border-[var(--border)]";
 const BOX_HEAD = "flex flex-wrap items-center justify-between gap-x-3.5 gap-y-2.5";
-const H3 = "font-[var(--fh)] text-[length:var(--t-card)] leading-[1.2] font-extrabold";
+const H3 = "font-[family-name:var(--fh)] text-[length:var(--t-card)] leading-[1.2] font-extrabold";
 const ST = "text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)]";
 const ST_NA = "text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)] italic";
 const DIVIDER = "mt-3.5 border-t border-[var(--border)] pt-3.5";
@@ -49,19 +49,19 @@ const ITEMS = "grid gap-2";
 const ITEM_BTN =
   "grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-0.5 rounded-[var(--r-btn)] bg-[var(--bg)] px-3 py-2.5 text-left transition-colors hover:bg-[var(--muted)] max-[400px]:grid-cols-1";
 const ITEM_NAME =
-  "col-start-1 row-start-1 font-[var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold break-words";
+  "col-start-1 row-start-1 font-[family-name:var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold break-words";
 const CHIP =
-  "col-start-2 row-start-1 justify-self-end self-center rounded-[6px] border-[1.5px] border-transparent bg-[var(--surface)] px-2 py-1 font-[var(--fh)] text-[13px] leading-none font-extrabold whitespace-nowrap text-[var(--primary)] max-[400px]:col-start-1 max-[400px]:row-start-2 max-[400px]:mt-1 max-[400px]:mb-0.5 max-[400px]:justify-self-start";
+  "col-start-2 row-start-1 justify-self-end self-center rounded-[6px] border-[1.5px] border-transparent bg-[var(--surface)] px-2 py-1 font-[family-name:var(--fh)] text-[13px] leading-none font-extrabold whitespace-nowrap text-[var(--primary)] max-[400px]:col-start-1 max-[400px]:row-start-2 max-[400px]:mt-1 max-[400px]:mb-0.5 max-[400px]:justify-self-start";
 const CHIP_SEVERE = "border-[var(--emergency)] bg-[var(--red-tint)]";
 const ITEM_DETAIL =
   "col-start-1 row-start-2 text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)] max-[400px]:row-start-3";
 const ITEM_UNKNOWN =
   "col-span-full mt-0.5 flex items-center gap-1.5 text-[length:var(--t-small)] leading-[1.35] font-bold text-[var(--primary)]";
 const ADD_BTN =
-  "mt-2 flex min-h-12 w-full items-center gap-2 rounded-[var(--r-btn)] border-[1.5px] border-dashed border-[var(--input)] bg-transparent px-3 text-left font-[var(--fh)] text-[length:var(--base)] font-extrabold text-[var(--primary)] transition-colors hover:bg-[var(--muted)] active:scale-[0.99]";
+  "mt-2 flex min-h-12 w-full items-center gap-2 rounded-[var(--r-btn)] border-[1.5px] border-dashed border-[var(--input)] bg-transparent px-3 text-left font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold text-[var(--primary)] transition-colors hover:bg-[var(--muted)] active:scale-[0.99]";
 const EDITOR = "grid gap-3.5 rounded-[var(--r-card)] border border-[var(--border)] bg-[var(--bg)] p-3.5";
-const EDITOR_TITLE = "font-[var(--fh)] text-[length:var(--base)] font-extrabold";
-const FLABEL = "font-[var(--fh)] text-[length:var(--t-small)] font-extrabold";
+const EDITOR_TITLE = "font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold";
+const FLABEL = "font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold";
 const FINPUT =
   "h-12 w-full min-w-0 rounded-[var(--r-btn)] border-[1.5px] border-[var(--input)] bg-[var(--surface)] px-3.5 text-[length:var(--base)] text-[var(--primary)] outline-none placeholder:text-[var(--muted-foreground)] focus-visible:border-2 focus-visible:border-[var(--text)] disabled:bg-[var(--muted)]";
 const FHINT = "text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]";
@@ -113,7 +113,7 @@ function Segmented({
             aria-pressed={on}
             onClick={() => onChange(c.value)}
             className={cn(
-              "min-h-11 rounded-[var(--r-btn)] border-[1.5px] px-2 py-1.5 font-[var(--fh)] text-[length:var(--t-small)] leading-[1.15] font-extrabold transition-colors",
+              "min-h-11 rounded-[var(--r-btn)] border-[1.5px] px-2 py-1.5 font-[family-name:var(--fh)] text-[length:var(--t-small)] leading-[1.15] font-extrabold transition-colors",
               /* Upright inside the button: at 320 wide an italic last letter touched the border. */
               on && c.value === "not_answered"
                 ? "border-[var(--input)] bg-[var(--surface)] text-[var(--primary)]"
@@ -193,7 +193,7 @@ function Field({
       <label htmlFor={id} className={FLABEL}>
         {label}
         {optional ? (
-          <small className="ml-1.5 font-[var(--fb)] text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)]">
+          <small className="ml-1.5 font-[family-name:var(--fb)] text-[length:var(--t-small)] font-semibold text-[var(--muted-foreground)]">
             Optional
           </small>
         ) : null}
@@ -335,7 +335,7 @@ function BloodGroupBox({
 
   const buttonClass = (on: boolean) =>
     cn(
-      "h-12 rounded-[var(--r-btn)] border-[1.5px] font-[var(--fm)] text-[length:var(--base)] font-normal transition-colors active:scale-[0.97]",
+      "h-12 rounded-[var(--r-btn)] border-[1.5px] font-[family-name:var(--fm)] text-[length:var(--base)] font-normal transition-colors active:scale-[0.97]",
       on
         ? "border-[var(--text)] bg-[var(--text)] text-[var(--surface)]"
         : "border-[var(--input)] bg-[var(--surface)] text-[var(--primary)] hover:bg-[var(--muted)]",
@@ -375,7 +375,7 @@ function BloodGroupBox({
             type="button"
             aria-pressed={value === "not_known"}
             onClick={() => choose("not_known")}
-            className={cn(buttonClass(value === "not_known"), "col-span-4 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold")}
+            className={cn(buttonClass(value === "not_known"), "col-span-4 font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold")}
           >
             I don't know
           </button>
@@ -589,7 +589,7 @@ function SeverityPicker({ value, onChange }: { value: Severity | ""; onChange: (
               aria-pressed={on}
               onClick={() => onChange(s.value)}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-[var(--r-btn)] border-[1.5px] px-4 font-[var(--fh)] text-[length:var(--t-small)] font-extrabold transition-colors",
+                "inline-flex min-h-11 items-center rounded-[var(--r-btn)] border-[1.5px] px-4 font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold transition-colors",
                 on
                   ? "border-[var(--text)] bg-[var(--text)] text-[var(--surface)]"
                   : "border-[var(--input)] bg-[var(--surface)] text-[var(--primary)] hover:bg-[var(--muted)]",
@@ -703,7 +703,7 @@ function MedicationsBox({
           />
         ) : null}
       </div>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-[var(--fh)] text-[length:var(--base)] font-extrabold">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold">
         <input
           type="checkbox"
           checked={ed.asNeeded}
@@ -820,7 +820,7 @@ function MedicineNameField({ value, onChange }: { value: string; onChange: (valu
                   setOpen(false);
                   inputRef.current?.focus();
                 }}
-                className="flex min-h-11 w-full items-center rounded-[6px] px-3 text-left font-[var(--fh)] text-[length:var(--t-small)] font-extrabold hover:bg-[var(--sea-tint)]"
+                className="flex min-h-11 w-full items-center rounded-[6px] px-3 text-left font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold hover:bg-[var(--sea-tint)]"
               >
                 {name}
               </button>

@@ -63,7 +63,7 @@ export default async function SignInPage({
                 label="Pronoia"
                 className="block w-full max-w-[230px] lg:max-w-[400px]"
               />
-              <p className="mt-1.5 font-[var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold lg:mt-5 lg:text-[length:var(--t-title)]">
+              <p className="mt-1.5 font-[family-name:var(--fh)] text-[length:var(--t-card)] leading-tight font-extrabold lg:mt-5 lg:text-[length:var(--t-title)]">
                 Health with foresight.
               </p>
             </div>

@@ -44,7 +44,7 @@ export function Notice({
         </svg>
       ) : null}
       <div className="min-w-0">
-        {title ? <b className="font-[var(--fh)] font-extrabold">{title} </b> : null}
+        {title ? <b className="font-[family-name:var(--fh)] font-extrabold">{title} </b> : null}
         {children}
       </div>
     </div>

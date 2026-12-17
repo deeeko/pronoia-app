@@ -35,7 +35,7 @@ export function DataRow({
       <span
         className={cn(
           "text-right font-bold text-[var(--primary)]",
-          mono && "font-[var(--fm)] font-medium [font-feature-settings:'tnum'_1,'zero'_1] tabular-nums",
+          mono && "font-[family-name:var(--fm)] font-medium [font-feature-settings:'tnum'_1] tabular-nums",
         )}
       >
         {children}

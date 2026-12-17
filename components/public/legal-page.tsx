@@ -17,7 +17,7 @@ export function LegalPage({
       <article className="mx-auto max-w-[680px] pt-4 sm:pt-8">
         <h1 className="text-[length:var(--t-title)]">{title}</h1>
         <p className="mt-2 text-[length:var(--t-small)] text-[var(--muted-foreground)]">
-          Last updated: <span className="font-[var(--fm)]">{LAST_UPDATED}</span>
+          Last updated: <span className="font-[family-name:var(--fm)]">{LAST_UPDATED}</span>
         </p>
         <div className="legal-prose mt-8 grid gap-7">{children}</div>
       </article>

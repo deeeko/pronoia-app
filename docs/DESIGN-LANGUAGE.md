@@ -104,7 +104,7 @@ Rules:
 | --- | --- |
 | Headings | Nunito 800, letter-spacing 0, line-height 1.08–1.25 |
 | Body | Nunito Sans 400, with 600 and 700 for emphasis; line-height 1.55 |
-| Numbers | DM Mono 400 and 500, tabular figures and slashed zero (`font-feature-settings: "tnum","zero"`) on every number, code, dose, time and distance |
+| Numbers | DM Mono 400 and 500, tabular figures with plain zeros (`font-feature-settings: "tnum"`) on every number, code, dose, time and distance |
 | Wordmark | "Pronoia" in Unbounded 800, letters overlapping, dotless ı with the spark as its dot |
 | Google button | Google's G mark and colours; label follows the theme font (Nunito 800), per the owner |
 
@@ -124,7 +124,7 @@ Scale from the 18px base: display 61.2, title 37.8, section 27, card 22.5, body 
 - **Buttons:** main (`--text` fill, surface text), second (1.5px `--text` edge), quiet (text with underline), red emergency (emergency fill, surface text), destructive (text label with a red edge, never a filled red block). Height 48, 64 in emergency; Nunito 800; label never wraps; lifts 2px on hover, scales to 0.97 when pressed. The red Emergency button has the same look and place on every owner screen.
 - **Google's button:** `#FFFFFF` fill, 1px `#747775` edge, `#1F1F1F` text, G at 22px, height 48, inside the teal dock (tile gradient and sheen, 6px padding, radius 10). The dock stacks at 460 wide or less.
 - **Fields:** label above the field, one-line hint below in muted, 1.5px `--input` (`#337282`) edge — never `--muted` — 2px `--text` when focused, 48px tall, 8px corners, surface fill. Errors below the field, in words.
-- **Six-digit code:** six boxes in two groups of three with a gap, DM Mono, paste fills all six, slashed zero, 44px+ targets.
+- **Six-digit code:** six boxes in two groups of three with a gap, DM Mono, paste fills all six, plain zeros, 44px+ targets.
 - **Toggles, checkboxes, radios, sliders:** shadcn controls in our colours; nothing ticked in advance for sharing.
 - **Tiles:** square-ish, 8px corners, icon and word, at least 88 by 88 in emergency.
 - **Cards:** surface fill, 1px border, 10px corners, no shadow.

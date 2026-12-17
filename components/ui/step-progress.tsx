@@ -17,7 +17,7 @@ export function StepProgress({
   const text = label ?? `Step ${step} of ${total}`;
   return (
     <div className={cn("grid gap-2", className)}>
-      <p className="font-[var(--fh)] text-[length:var(--t-small)] font-extrabold">{text}</p>
+      <p className="font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold">{text}</p>
       <div
         role="progressbar"
         aria-valuemin={0}

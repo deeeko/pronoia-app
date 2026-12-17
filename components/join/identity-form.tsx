@@ -27,7 +27,7 @@ export type IdentityActions = {
   saveSex: (value: string) => Promise<SaveResult>;
 };
 
-const LABEL = "font-[var(--fh)] text-[length:var(--base)] font-extrabold";
+const LABEL = "font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold";
 const HINT = "text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]";
 const BOX =
   "w-full min-w-0 rounded-[var(--r-btn)] border-[1.5px] border-[var(--input)] bg-[var(--surface)] text-[length:var(--base)] text-[var(--primary)] outline-none placeholder:text-[var(--muted-foreground)] focus-visible:border-2 focus-visible:border-[var(--text)] aria-invalid:border-2 aria-invalid:border-[var(--destructive)]";
@@ -252,7 +252,7 @@ export function IdentityForm({ initial, actions }: { initial: IdentityInitial; a
                 aria-pressed={on}
                 onClick={() => chooseSex(on ? "not_answered" : c.value)}
                 className={cn(
-                  "inline-flex min-h-12 items-center rounded-[var(--r-btn)] border-[1.5px] px-[18px] font-[var(--fh)] text-[length:var(--base)] font-extrabold transition-transform active:scale-[0.97]",
+                  "inline-flex min-h-12 items-center rounded-[var(--r-btn)] border-[1.5px] px-[18px] font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold transition-transform active:scale-[0.97]",
                   on
                     ? "border-[var(--text)] bg-[var(--text)] text-[var(--surface)]"
                     : "border-[var(--input)] bg-[var(--surface)] text-[var(--primary)] hover:bg-[var(--muted)]",
@@ -270,7 +270,7 @@ export function IdentityForm({ initial, actions }: { initial: IdentityInitial; a
           <button
             type="button"
             onClick={() => chooseSex("not_answered")}
-            className="inline-flex min-h-11 items-center justify-self-start font-[var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] underline decoration-2 underline-offset-4"
+            className="inline-flex min-h-11 items-center justify-self-start font-[family-name:var(--fh)] text-[length:var(--t-small)] font-extrabold text-[var(--primary)] underline decoration-2 underline-offset-4"
           >
             Clear this answer
           </button>
