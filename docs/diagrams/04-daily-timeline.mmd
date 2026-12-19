@@ -1,0 +1,9 @@
+flowchart TD
+  A["Quick log: typed or spoken words"] --> B["engine/quick-log.ts reads fixed patterns"]
+  B --> C["Activity, meal, or measure saved"]
+  D["Activity form"] --> C
+  E["Meal form, list or custom food"] --> C
+  C --> F["Postgres trigger writes timeline_events in the same transaction"]
+  F --> G["/app/timeline: grouped by day, filters, seen marks"]
+  F --> H["Record and scores update"]
+  G --> I["Row links to the screen that owns it"]

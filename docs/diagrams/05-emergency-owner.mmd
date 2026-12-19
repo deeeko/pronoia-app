@@ -1,0 +1,14 @@
+flowchart TD
+  A["Red Emergency button, on every screen"] --> B["Immersive emergency flow, no chrome, 64px targets"]
+  B --> C["Tell what happened: fixed questions"]
+  C --> D["engine/emergency.ts + red-flag rules set urgency"]
+  D --> E{"Urgent or Dire?"}
+  E -- "Yes" --> F["Call screen: local number one tap away, care clock runs"]
+  E -- "No" --> G["Guided first-aid steps"]
+  F --> G
+  G --> H["Personalised from the Record: allergy removes aspirin, blood thinner adds a bleeding warning"]
+  H --> I["Paramedic 3+3 code card"]
+  I --> J["Response team alerted with live status"]
+  J --> K["Responder opens /r or the card and enters the code"]
+  K --> L["Handover written for them"]
+  L --> M["Recovery check-ins"]

@@ -1,0 +1,11 @@
+flowchart TD
+  A["Scan the QR code or open the card link"] --> B["/c/token: get_public_card"]
+  B --> C["First aid and the local emergency number always show"]
+  C --> D{"What the owner shared"}
+  D -- "Protected card (default)" --> E["Code box: only a paramedic code opens the record"]
+  D -- "Ticked essentials" --> F["Blood group, allergies, medicines, conditions, devices, pregnancy"]
+  F --> G["Big-button questions: Are they awake? Are they breathing?"]
+  E --> G
+  G --> H["First-aid steps chosen by fixed rules"]
+  H --> I["One-tap call to the local number"]
+  I --> J["Every view written to the owner's access log"]

@@ -1,0 +1,16 @@
+flowchart TD
+  A["Open /signin"] --> B["Continue with Google"]
+  B --> C["/auth/google starts PKCE flow"]
+  C --> D["Google account chosen"]
+  D --> E["/auth/callback exchanges code for session"]
+  E --> F{"Consent on record?"}
+  F -- "No" --> G["/consent: read and agree"]
+  G --> H["/join/1 Who you are"]
+  F -- "Yes" --> I{"First needed step undone?"}
+  I -- "Yes" --> J["Resume at that step"]
+  I -- "No" --> K["/app Home"]
+  H --> L["/join/2 Your body"]
+  L --> M["/join/3 Emergency essentials"]
+  M --> N["/join/8 What a stranger sees"]
+  N --> O["/join/ready: the card is ready"]
+  O --> K

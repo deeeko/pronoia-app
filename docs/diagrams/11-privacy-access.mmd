@@ -1,0 +1,27 @@
+flowchart TD
+  subgraph Public["Anyone, signed out"]
+    L["Landing, legal pages, /help, /calculators"]
+    CARD["get_public_card: protected card only"]
+  end
+  subgraph Guest["Guest with a token"]
+    R["redeem_responder_code: one card, 30 min, single use"]
+    T["get_team_invite / get_team_card: confirmed team only"]
+    DR["redeem_doctor_code: one summary"]
+    REQ["request_record: 5 per hour"]
+  end
+  subgraph Owner["Signed-in owner"]
+    OWN["Own rows only: owner_id = current_person_id()"]
+  end
+  DB[("Postgres: RLS enabled and forced on every table; anon has no table grants")]
+  LOG["access_log and security_events: append-only"]
+
+  CARD --> DB
+  R --> DB
+  T --> DB
+  DR --> DB
+  REQ --> DB
+  OWN --> DB
+  CARD --> LOG
+  R --> LOG
+  T --> LOG
+  DR --> LOG
