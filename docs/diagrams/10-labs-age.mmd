@@ -1,8 +1,0 @@
-flowchart LR
-  A["Owner enters lab values in their own unit"] --> B["Canonical unit conversion"]
-  B --> C["lab_results table: 20 marker and unit pairs"]
-  C --> D["Trigger writes lab_report to the timeline"]
-  C --> E["engine/labs.ts: PhenoAge, waterfall, risk-equivalent years"]
-  E --> F{"Critical value rule?"}
-  F -- "Yes" --> G["Hide biological age, send to a clinician"]
-  F -- "No" --> H["Score with its range shown"]

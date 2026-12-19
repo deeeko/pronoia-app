@@ -1,9 +1,0 @@
-flowchart LR
-  A["Owner adds a contact"] --> B["Team invite link"]
-  B --> C["/team/token: get_team_invite"]
-  C --> D{"Contact confirms?"}
-  D -- "Yes" --> E["respond_to_team_invite: on the team"]
-  D -- "Remove me" --> F["Removed, never alerted"]
-  E --> G["Emergency starts: alert with link"]
-  G --> H["/t/token: live status and map"]
-  H --> I["Shows the 3+3 code to read out to the paramedic"]
