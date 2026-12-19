@@ -197,7 +197,7 @@ export function ServicesSection() {
                   flatIO?.unobserve(p);
                 }
               }),
-            { threshold: 0.35 },
+            { threshold: 0.22 },
           );
           parts.forEach((p) => flatIO?.observe(p));
         }

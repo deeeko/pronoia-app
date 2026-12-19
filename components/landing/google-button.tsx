@@ -41,3 +41,18 @@ export function GoogleButton({
     </a>
   );
 }
+
+/** The same dock button for a visitor who is already signed in. */
+export function OpenPronoiaButton({
+  wide = false,
+  className = "",
+}: {
+  wide?: boolean;
+  className?: string;
+}) {
+  return (
+    <a className={`gbtn${wide ? " wide" : ""}${className ? ` ${className}` : ""}`} href="/app">
+      <span>Open Pronoia</span>
+    </a>
+  );
+}

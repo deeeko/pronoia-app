@@ -1,24 +1,38 @@
-import { EssentialsSummary } from "@/components/app/essentials-summary";
-import { EMPTY_ESSENTIALS, getEssentialCounts, getMyProfile } from "@/lib/data/profile";
+import { RecordView } from "@/components/app/record-view";
+import { initialBody } from "@/lib/body";
+import { printedMonth } from "@/lib/card";
+import { getMyActiveCard, getMySharing } from "@/lib/data/card";
+import { getMyEssentials } from "@/lib/data/essentials";
+import { getMyLabResults } from "@/lib/data/labs";
+import { getMyBody, getMyIdentity, getMyProfile } from "@/lib/data/profile";
+import { packByCode } from "@/lib/regions";
 
 export default async function RecordPage() {
-  const [profile, counts] = await Promise.all([getMyProfile(), getEssentialCounts()]);
+  const [identity, profile, body, essentials, sharing, card, labs] = await Promise.all([
+    getMyIdentity(),
+    getMyProfile(),
+    getMyBody(),
+    getMyEssentials(),
+    getMySharing(),
+    getMyActiveCard(),
+    getMyLabResults(),
+  ]);
+
+  const countryUnits = packByCode(profile?.home_country ?? "").units;
 
   return (
-    <div className="grid gap-5">
-      <section
-        aria-labelledby="essH"
-        className="grid gap-3 rounded-[var(--r-card)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
-      >
-        <h2 id="essH" className="text-[length:var(--t-card)]">
-          Emergency essentials
-        </h2>
-        <p className="text-[length:var(--t-small)] text-[var(--muted-foreground)]">
-          What a responder needs first. A skipped answer reads &ldquo;Not answered&rdquo;, never a
-          blank.
-        </p>
-        <EssentialsSummary profile={profile ?? EMPTY_ESSENTIALS} counts={counts} />
-      </section>
-    </div>
+    <RecordView
+      data={{
+        fullName: identity?.full_name ?? null,
+        dateOfBirth: identity?.date_of_birth ?? null,
+        photoUrl: identity?.photo_url ?? null,
+        sex: profile?.sex ?? null,
+        body: initialBody(body, countryUnits),
+        essentials,
+        sharing,
+        cardPrinted: card ? printedMonth(card.createdAt) : null,
+        labCount: labs.length,
+      }}
+    />
   );
 }

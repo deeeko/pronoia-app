@@ -4,7 +4,7 @@
  * Shared by the screen, the print-out and the lock-screen picture, so all three
  * always say the same thing. Only ticked items show; nothing is ticked for you.
  */
-import { bloodGroupLabel, type EssentialsInitial } from "@/lib/essentials";
+import { bloodGroupLabel, type EssentialsInitial } from "./essentials";
 
 export const SHARE_KEYS = [
   "blood_group",
@@ -156,6 +156,20 @@ export function cardFront(e: EssentialsInitial, ticks: SharingChoices): CardFron
 export function printedMonth(iso: string | Date): string {
   const d = typeof iso === "string" ? new Date(iso) : iso;
   return d.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+const CARD_FRESHNESS_GRACE_MS = 5000;
+
+/* A card is out of date when the record changed after the card was made. */
+export function isCardOutOfDate(
+  cardCreatedAt: string | Date,
+  lastUpdatedAt: string | Date | null | undefined,
+): boolean {
+  if (!lastUpdatedAt) return false;
+  const created = typeof cardCreatedAt === "string" ? new Date(cardCreatedAt) : cardCreatedAt;
+  const updated = typeof lastUpdatedAt === "string" ? new Date(lastUpdatedAt) : lastUpdatedAt;
+  if (Number.isNaN(created.getTime()) || Number.isNaN(updated.getTime())) return false;
+  return updated.getTime() > created.getTime() + CARD_FRESHNESS_GRACE_MS;
 }
 
 /* Where the QR code points: the stranger's page, built in phase C. */

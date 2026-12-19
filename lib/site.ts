@@ -4,3 +4,6 @@ export function siteUrl(): string {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";
 }
+
+/* The contact address shown on the public legal pages. */
+export const CONTACT_EMAIL = "privacy@pronoia.app";

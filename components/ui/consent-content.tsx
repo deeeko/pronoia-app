@@ -9,7 +9,7 @@ const GROUPS: Group[] = [
     title: "What is stored",
     icon: <Lock aria-hidden="true" className="size-6" />,
     items: [
-      "Your name, email and photo from Google, kept apart from your health data.",
+      "Your name, email and photo from Google, or a photo you choose, kept apart from your health data.",
       "The record you build: who you are, your body, your emergency essentials.",
       "What you log each day, and any emergencies.",
     ],

@@ -9,6 +9,20 @@ export const SUPABASE_ENV = {
   serviceRoleKey: "SUPABASE_SERVICE_ROLE_KEY",
 } as const;
 
+/*
+ * Server Components, Server Actions and Route Handlers only read the session
+ * the proxy refreshed. The proxy is the single place that refreshes and writes
+ * rotated auth cookies.
+ */
+export const SERVER_AUTH_OPTIONS = {
+  autoRefreshToken: false,
+  persistSession: false,
+} as const;
+
+export const PROXY_AUTH_OPTIONS = {
+  autoRefreshToken: true,
+} as const;
+
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,

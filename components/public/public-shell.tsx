@@ -22,11 +22,11 @@ export function PublicShell({
       <a className="skip" href="#main">
         Skip to the content
       </a>
-      <header className="shrink-0">
+      <header className="shrink-0 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex w-full max-w-[960px] items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6">
           <a
             href="/"
-            className="flex min-h-11 items-center gap-2.5"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2.5"
             aria-label="Pronoia, back to the home page"
           >
             <svg viewBox="0 0 1024 1024" aria-hidden="true" className="size-9 shrink-0">

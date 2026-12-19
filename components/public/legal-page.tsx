@@ -1,7 +1,7 @@
 import * as React from "react";
 import { PublicShell } from "./public-shell";
 
-export const LAST_UPDATED = "16 December 2026";
+export const LAST_UPDATED = "18 December 2026";
 
 /* A public legal page in plain words: a title, the last-updated date at the
    top, and short sections with readable measure. */

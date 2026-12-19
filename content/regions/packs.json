@@ -1,5 +1,26 @@
 {
-  "note": "Region packs: emergency numbers, language, units and handover format. The numbers are provisional until each pack is checked against an official source; verified is null until then.",
+  "note": "Region packs: emergency numbers, language, units and handover format. Checked against official government or emergency-services sources on 2026-12-18; each pack lists its sources. The global fallback is not a country pack.",
+  "callingCodes": [
+    { "code": "NG", "country": "Nigeria", "callingCode": "+234", "region": "Africa" },
+    { "code": "ZA", "country": "South Africa", "callingCode": "+27", "region": "Africa" },
+    { "code": "KE", "country": "Kenya", "callingCode": "+254", "region": "Africa" },
+    { "code": "GH", "country": "Ghana", "callingCode": "+233", "region": "Africa" },
+    { "code": "GB", "country": "United Kingdom", "callingCode": "+44", "region": "Europe" },
+    { "code": "IE", "country": "Ireland", "callingCode": "+353", "region": "Europe" },
+    { "code": "FR", "country": "France", "callingCode": "+33", "region": "Europe" },
+    { "code": "DE", "country": "Germany", "callingCode": "+49", "region": "Europe" },
+    { "code": "IT", "country": "Italy", "callingCode": "+39", "region": "Europe" },
+    { "code": "ES", "country": "Spain", "callingCode": "+34", "region": "Europe" },
+    { "code": "NL", "country": "Netherlands", "callingCode": "+31", "region": "Europe" },
+    { "code": "SE", "country": "Sweden", "callingCode": "+46", "region": "Europe" },
+    { "code": "US", "country": "United States", "callingCode": "+1", "region": "Americas" },
+    { "code": "CA", "country": "Canada", "callingCode": "+1", "region": "Americas" },
+    { "code": "MX", "country": "Mexico", "callingCode": "+52", "region": "Americas" },
+    { "code": "BR", "country": "Brazil", "callingCode": "+55", "region": "Americas" },
+    { "code": "IN", "country": "India", "callingCode": "+91", "region": "Asia" },
+    { "code": "AU", "country": "Australia", "callingCode": "+61", "region": "Oceania" },
+    { "code": "NZ", "country": "New Zealand", "callingCode": "+64", "region": "Oceania" }
+  ],
   "packs": [
     {
       "code": "NG",
@@ -7,9 +28,11 @@
       "language": "en",
       "units": "metric",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" }
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" },
+      "sources": ["https://nema.gov.ng/"],
+      "checked": "2026-12-18"
     },
     {
       "code": "US",
@@ -17,9 +40,12 @@
       "language": "en",
       "units": "us",
       "handover": "MIST",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "911", "ambulance": "911", "police": "911", "fire": "911", "medical": "911" }
+      "numbers": { "main": "911", "ambulance": "911", "police": "911", "fire": "911", "medical": "911" },
+      "crisis": [{ "name": "988 Suicide & Crisis Lifeline", "number": "988" }],
+      "sources": ["https://www.911.gov/", "https://www.samhsa.gov/find-help/988"],
+      "checked": "2026-12-18"
     },
     {
       "code": "GB",
@@ -27,9 +53,12 @@
       "language": "en",
       "units": "si",
       "handover": "ATMIST",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "999", "ambulance": "999", "police": "999", "fire": "999", "medical": "999" }
+      "numbers": { "main": "999", "ambulance": "999", "police": "999", "fire": "999", "medical": "999" },
+      "crisis": [{ "name": "Samaritans", "number": "116 123" }],
+      "sources": ["https://www.nhs.uk/nhs-services/urgent-and-emergency-care/", "https://www.samaritans.org/how-we-can-help/contact-samaritan/"],
+      "checked": "2026-12-18"
     },
     {
       "code": "IT",
@@ -37,9 +66,11 @@
       "language": "it",
       "units": "si",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "112", "ambulance": "118", "police": "113", "fire": "115", "medical": "112" }
+      "numbers": { "main": "112", "ambulance": "118", "police": "113", "fire": "115", "medical": "112" },
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm"],
+      "checked": "2026-12-18"
     },
     {
       "code": "ZA",
@@ -47,9 +78,12 @@
       "language": "en",
       "units": "si",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "112", "ambulance": "10177", "police": "10111", "fire": "10111", "medical": "10177" }
+      "numbers": { "main": "112", "ambulance": "10177", "police": "10111", "fire": "10111", "medical": "10177" },
+      "crisis": [{ "name": "SADAG Suicide Crisis Line", "number": "0800 567 567" }],
+      "sources": ["https://www.gov.za/", "https://www.sadag.org/"],
+      "checked": "2026-12-18"
     },
     {
       "code": "IN",
@@ -57,9 +91,11 @@
       "language": "en",
       "units": "us",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "112", "ambulance": "108", "police": "112", "fire": "112", "medical": "108" }
+      "numbers": { "main": "112", "ambulance": "108", "police": "112", "fire": "112", "medical": "108" },
+      "sources": ["https://112.gov.in/"],
+      "checked": "2026-12-18"
     },
     {
       "code": "AU",
@@ -67,9 +103,12 @@
       "language": "en",
       "units": "si",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "000", "ambulance": "000", "police": "000", "fire": "000", "medical": "000" }
+      "numbers": { "main": "000", "ambulance": "000", "police": "000", "fire": "000", "medical": "000" },
+      "crisis": [{ "name": "Lifeline", "number": "13 11 14" }],
+      "sources": ["https://www.triplezero.gov.au/", "https://www.lifeline.org.au/"],
+      "checked": "2026-12-18"
     },
     {
       "code": "FR",
@@ -77,9 +116,110 @@
       "language": "fr",
       "units": "si",
       "handover": "generic",
-      "verified": null,
+      "verified": "2026-12-18",
       "complete": true,
-      "numbers": { "main": "112", "ambulance": "15", "police": "17", "fire": "18", "medical": "15" }
+      "numbers": { "main": "112", "ambulance": "15", "police": "17", "fire": "18", "medical": "15" },
+      "crisis": [{ "name": "3114 suicide prevention line", "number": "3114" }],
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm", "https://3114.fr/"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "CA",
+      "country": "Canada",
+      "language": "en",
+      "units": "metric",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "911", "ambulance": "911", "police": "911", "fire": "911", "medical": "911" },
+      "crisis": [{ "name": "988 Suicide Crisis Helpline", "number": "988" }],
+      "sources": ["https://www.canada.ca/en/public-safety-canada/services/emergency-preparedness/emergency-contact-numbers.html", "https://988.ca/"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "DE",
+      "country": "Germany",
+      "language": "de",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "110", "fire": "112", "medical": "112" },
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm", "https://www.polizei.de/"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "ES",
+      "country": "Spain",
+      "language": "es",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" },
+      "crisis": [{ "name": "024 suicide prevention line", "number": "024" }],
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm", "https://www.sanidad.gob.es/linea024/"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "MX",
+      "country": "Mexico",
+      "language": "es",
+      "units": "metric",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "911", "ambulance": "911", "police": "911", "fire": "911", "medical": "911" },
+      "sources": ["https://www.gob.mx/911"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "NZ",
+      "country": "New Zealand",
+      "language": "en",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "111", "ambulance": "111", "police": "111", "fire": "111", "medical": "111" },
+      "sources": ["https://www.govt.nz/browse/emergency/emergency-numbers/"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "IE",
+      "country": "Ireland",
+      "language": "en",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" },
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "NL",
+      "country": "Netherlands",
+      "language": "nl",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" },
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm"],
+      "checked": "2026-12-18"
+    },
+    {
+      "code": "SE",
+      "country": "Sweden",
+      "language": "sv",
+      "units": "si",
+      "handover": "generic",
+      "verified": "2026-12-18",
+      "complete": true,
+      "numbers": { "main": "112", "ambulance": "112", "police": "112", "fire": "112", "medical": "112" },
+      "sources": ["https://europa.eu/youreurope/citizens/travel/emergencies/index_en.htm"],
+      "checked": "2026-12-18"
     }
   ],
   "global": {

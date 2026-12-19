@@ -5,9 +5,9 @@ import { qrModules } from "./qr";
 import { LEAF_PATH, SPARK_BOX, SPARK_PATH } from "./spark";
 
 /*
- * "Make it your lock screen": the card front drawn as a phone-sized PNG
- * (1170 × 2532, portrait). The top third is left clear for the phone's clock
- * and the bottom for its buttons. Drawn in the browser; nothing is uploaded.
+ * "Make it your lock screen" and "Save home-screen picture": the card front
+ * drawn as a phone-sized PNG (1170 × 2532, portrait). Drawn in the browser;
+ * nothing is uploaded. The QR sits on a plain white tile so it scans easily.
  */
 export const LOCK_W = 1170;
 export const LOCK_H = 2532;
@@ -51,7 +51,17 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-export async function drawLockScreen(front: CardFront, qrText: string, foot: string): Promise<HTMLCanvasElement> {
+type WallpaperOptions = {
+  foot: string;
+  qrBase: number;
+  topRatio: number;
+};
+
+async function drawWallpaper(
+  front: CardFront,
+  qrText: string,
+  options: WallpaperOptions,
+): Promise<HTMLCanvasElement> {
   const fh = cssFont("--fh", "system-ui, sans-serif");
   const fb = cssFont("--fb", "system-ui, sans-serif");
   const fm = cssFont("--fm", "ui-monospace, monospace");
@@ -88,7 +98,7 @@ export async function drawLockScreen(front: CardFront, qrText: string, foot: str
 
   const pad = 96;
   const width = LOCK_W - pad * 2;
-  const top = Math.round(LOCK_H * 0.36);
+  const top = Math.round(LOCK_H * options.topRatio);
   const bottom = LOCK_H - 260;
   const empty = !front.bloodGroup && front.lines.length === 0;
   const bodyLines = empty ? ["Nothing shown yet."] : front.lines;
@@ -102,7 +112,7 @@ export async function drawLockScreen(front: CardFront, qrText: string, foot: str
     ctx.font = `600 ${size}px ${fb}`;
     const wrapped = bodyLines.map((l) => wrap(ctx, l, width));
     const textH = wrapped.reduce((n, w) => n + w.length * lh + Math.round(10 * scale), 0);
-    const qr = Math.round(560 * scale);
+    const qr = Math.round(options.qrBase * scale);
     const bg = front.bloodGroup ? Math.round(200 * scale) + 24 : 0;
     const total = 110 + 70 + bg + textH + 64 + qr + 56 + 48;
     layout = { size, lh, wrapped, qr, total };
@@ -156,7 +166,7 @@ export async function drawLockScreen(front: CardFront, qrText: string, foot: str
   }
   y += 64;
 
-  /* QR code on a white tile */
+  /* QR code on a plain white tile (high contrast, nothing behind it) */
   const qrBox = layout.qr;
   const qx = Math.round((LOCK_W - qrBox) / 2);
   ctx.fillStyle = SURFACE;
@@ -178,18 +188,25 @@ export async function drawLockScreen(front: CardFront, qrText: string, foot: str
   }
   y += qrBox + 56;
 
-  /* "Printed Dec 2026 · Scan for first aid", centred under the code */
+  /* Small centred line under the code */
   ctx.font = `600 44px ${fb}`;
   ctx.fillStyle = ON_DARK_MUTED;
   ctx.textAlign = "center";
-  ctx.fillText(foot, LOCK_W / 2, y + 30);
+  ctx.fillText(options.foot, LOCK_W / 2, y + 30);
   ctx.textAlign = "left";
 
   return canvas;
 }
 
-/* Save the picture: the share sheet on phones that offer it ("Save image"), else a download. */
-export async function saveLockScreen(canvas: HTMLCanvasElement, fileName: string): Promise<void> {
+export async function drawLockScreen(front: CardFront, qrText: string, foot: string): Promise<HTMLCanvasElement> {
+  return drawWallpaper(front, qrText, { foot, qrBase: 560, topRatio: 0.36 });
+}
+
+export async function drawHomeScreen(front: CardFront, qrText: string): Promise<HTMLCanvasElement> {
+  return drawWallpaper(front, qrText, { foot: "Scan to help me", qrBase: 640, topRatio: 0.3 });
+}
+
+async function savePicture(canvas: HTMLCanvasElement, fileName: string): Promise<void> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("no image");
   const file = new File([blob], fileName, { type: "image/png" });
@@ -210,4 +227,13 @@ export async function saveLockScreen(canvas: HTMLCanvasElement, fileName: string
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* Save the picture: the share sheet on phones that offer it ("Save image"), else a download. */
+export async function saveLockScreen(canvas: HTMLCanvasElement, fileName: string): Promise<void> {
+  return savePicture(canvas, fileName);
+}
+
+export async function saveHomeScreen(canvas: HTMLCanvasElement, fileName: string): Promise<void> {
+  return savePicture(canvas, fileName);
 }

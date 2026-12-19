@@ -1,17 +1,23 @@
 // Copy and sample data for the landing page.
 
+import { PACKS as REGION_PACKS } from "./regions";
+
 export type Pack = { country: string; kind: string; number: string };
 
-export const PACKS: Pack[] = [
-  { country: "Nigeria", kind: "Emergency", number: "112" },
-  { country: "United States", kind: "Emergency", number: "911" },
-  { country: "United Kingdom", kind: "Emergency", number: "999" },
-  { country: "Australia", kind: "Emergency", number: "000" },
-  { country: "India", kind: "Emergency", number: "112" },
-  { country: "South Africa", kind: "Ambulance", number: "10177" },
-  { country: "France", kind: "Medical", number: "15" },
-  { country: "Italy", kind: "Emergency", number: "112" },
-];
+/* The anywhere strip reads its countries and numbers from the region packs. */
+export const PACKS: Pack[] = REGION_PACKS.map((pack) => {
+  const medical = pack.code === "FR";
+  const ambulance = pack.code === "ZA";
+  return {
+    country: pack.country,
+    kind: medical ? "Medical" : ambulance ? "Ambulance" : "Emergency",
+    number: medical
+      ? pack.numbers.medical
+      : ambulance
+        ? pack.numbers.ambulance
+        : pack.numbers.main,
+  };
+});
 
 export type OrbitNode = { name: string; blurb: string; emergency?: boolean };
 

@@ -31,10 +31,12 @@ export function DataRow({
         className,
       )}
     >
-      <span className="shrink-0 text-[var(--muted-foreground)]">{label}</span>
+      <span className="shrink-0 font-[family-name:var(--fb)] text-[var(--muted-foreground)]">
+        {label}
+      </span>
       <span
         className={cn(
-          "text-right font-bold text-[var(--primary)]",
+          "text-right font-[family-name:var(--fb)] font-bold text-[var(--primary)]",
           mono && "font-[family-name:var(--fm)] font-medium [font-feature-settings:'tnum'_1] tabular-nums",
         )}
       >

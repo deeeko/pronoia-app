@@ -11,26 +11,45 @@ import { ServicesSection } from "@/components/landing/services/services-section"
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Statement } from "@/components/landing/statement";
+import { UseLikeApp } from "@/components/landing/use-like-app";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+async function isSignedIn(): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return Boolean(user);
+  } catch {
+    return false;
+  }
+}
+
+export default async function Home() {
+  const signedIn = await isSignedIn();
+
   return (
     <LandingProvider>
       <BrandDefs />
       <a className="skip" href="#main">
         Skip to the content
       </a>
-      <SiteHeader />
+      <SiteHeader signedIn={signedIn} />
       <main id="top">
-        <Hero />
+        <Hero signedIn={signedIn} />
         <Statement />
         <ServicesSection />
         <EmergencyCardSection />
         <ResponseTeam />
         <Anywhere />
         <Promises />
+        <UseLikeApp />
       </main>
       <SiteFooter />
-      <Panels />
+      <Panels signedIn={signedIn} />
       <RevealBoot />
     </LandingProvider>
   );

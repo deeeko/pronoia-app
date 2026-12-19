@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Ambulance, Flame, MapPin, Phone, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -46,32 +47,43 @@ export function HelpFlow() {
       setLocationNote("This device cannot share a location. Choose your country below.");
       return;
     }
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const code = await countryCodeFromPosition(pos.coords.latitude, pos.coords.longitude);
-        if (code) {
-          setPack(packByCode(code));
-          setDetected(true);
-          setLocationNote(
-            code === "ZZ"
-              ? "You are outside the countries with a full pack, so 112 is shown."
-              : "Country set from your location. You can change it below.",
-          );
-        } else {
-          setLocationNote("Pronoia could not tell the country from your location. Choose it below.");
-        }
-        setLocating(false);
-        setAskLocation(false);
-      },
-      () => {
-        setLocating(false);
-        setAskLocation(false);
-        setLocationNote(
-          "Location is off or refused, so choose your country below. Everything still works.",
-        );
-      },
-      { timeout: 10000, maximumAge: 600000 },
-    );
+    const refusedNote =
+      "Location is off or refused, so choose your country below. Everything still works.";
+    try {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          let code: string | null = null;
+          try {
+            code = await countryCodeFromPosition(pos.coords.latitude, pos.coords.longitude);
+          } catch {
+            code = null;
+          }
+          if (code) {
+            setPack(packByCode(code));
+            setDetected(true);
+            setLocationNote(
+              code === "ZZ"
+                ? `You are outside the countries with a full pack, so ${GLOBAL_PACK.numbers.main} is shown.`
+                : "Country set from your location. You can change it below.",
+            );
+          } else {
+            setLocationNote("Pronoia could not tell the country from your location. Choose it below.");
+          }
+          setLocating(false);
+          setAskLocation(false);
+        },
+        () => {
+          setLocating(false);
+          setAskLocation(false);
+          setLocationNote(refusedNote);
+        },
+        { timeout: 10000, maximumAge: 600000 },
+      );
+    } catch {
+      setLocating(false);
+      setAskLocation(false);
+      setLocationNote(refusedNote);
+    }
   };
 
   const options = [...PACKS, GLOBAL_PACK];
@@ -193,6 +205,24 @@ export function HelpFlow() {
           Put the call on speaker and follow the call-taker&apos;s instructions first. Pronoia
           goes quiet during the call.
         </p>
+      </section>
+
+      <section
+        aria-labelledby="toolsH"
+        className="grid gap-3 rounded-[var(--r-card)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
+      >
+        <h2 id="toolsH" className="text-[length:var(--t-card)]">
+          Emergency calculators
+        </h2>
+        <p className="text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]">
+          Glasgow Coma Scale, Revised Trauma Score, shock index and the Parkland burn formula.
+        </p>
+        <Link
+          href="/calculators"
+          className="inline-flex min-h-12 items-center justify-center rounded-[var(--r-btn)] border-[1.5px] border-[var(--text)] bg-[var(--surface)] px-4 font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold text-[var(--primary)] transition-transform hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+        >
+          Open the calculators
+        </Link>
       </section>
       </div>
     </div>

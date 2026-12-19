@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import { Dialog, DialogClose, DialogPopup, DialogTitle } from "@/components/ui/dialog";
+import { skipOverlayHistoryCleanup } from "@/components/ui/use-overlay-back";
 import { useLanding } from "./landing-context";
 
-function MenuBody() {
+function MenuBody({ signedIn = false }: { signedIn?: boolean }) {
   const { closePanel, reducedMotion } = useLanding();
   const go = (hash: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
+    skipOverlayHistoryCleanup();
     closePanel();
     window.setTimeout(() => {
       document
@@ -28,8 +30,8 @@ function MenuBody() {
           Privacy
         </a>
       </nav>
-      <a className="btn b-pri" href="/signin">
-        Sign in
+      <a className="btn b-pri" href={signedIn ? "/app" : "/signin"}>
+        {signedIn ? "Open Pronoia" : "Sign in"}
       </a>
       <a className="btn b-red" href="/help">
         Emergency help
@@ -39,7 +41,7 @@ function MenuBody() {
 }
 
 /** The phone menu. Sign in and emergency help are real pages. */
-export function Panels() {
+export function Panels({ signedIn = false }: { signedIn?: boolean }) {
   const { panel, closePanel } = useLanding();
   const open = panel !== null;
 
@@ -55,7 +57,7 @@ export function Panels() {
           <div className="sheet-box">
             <DialogClose className="sheet-x">Close</DialogClose>
             <DialogTitle className="sr-only">Menu</DialogTitle>
-            <MenuBody />
+            <MenuBody signedIn={signedIn} />
           </div>
         </DialogPopup>
       ) : null}

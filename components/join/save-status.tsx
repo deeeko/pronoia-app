@@ -27,7 +27,7 @@ export function useSaveStatus() {
       try {
         result = await save();
       } catch {
-        result = { ok: false, error: "That wasn't saved. Check your connection and try again." };
+        result = { ok: false, error: "Not saved. Check your connection." };
       }
       if (id === latest.current) {
         setState(result.ok ? { kind: "saved" } : { kind: "error", message: result.error });
@@ -41,19 +41,61 @@ export function useSaveStatus() {
 }
 
 export function SaveStatus({ state, className }: { state: SaveState; className?: string }) {
+  const [shown, setShown] = React.useState(true);
+
+  React.useEffect(() => {
+    if (state.kind !== "saved") {
+      setShown(true);
+      return;
+    }
+    setShown(true);
+    const timer = window.setTimeout(() => setShown(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  const visible =
+    state.kind === "saving" ||
+    state.kind === "error" ||
+    (state.kind === "saved" && shown);
+  const errorText =
+    state.kind === "error"
+      ? /check your connection/i.test(state.message)
+        ? "Not saved. Check your connection."
+        : state.message
+      : "";
+
   return (
     <p
       aria-live="polite"
-      className={`flex min-h-6 items-center gap-1.5 text-[length:var(--t-small)] ${className ?? ""}`}
+      aria-atomic="true"
+      className={`flex min-h-9 items-center ${className ?? ""}`}
     >
-      {state.kind === "saved" ? (
-        <>
-          <Check aria-hidden="true" className="size-4 text-[var(--health)]" strokeWidth={3} />
-          <span className="text-[var(--muted-foreground)]">Saved just now</span>
-        </>
+      {state.kind !== "idle" ? (
+        <span
+          className={`inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-full border px-2 py-0.5 text-center text-[13px] leading-none font-bold transition-opacity duration-300 ${
+            visible ? "opacity-100" : "opacity-0"
+          } ${
+            state.kind === "saved"
+              ? "border-[var(--border)] bg-[var(--leaf-tint)] text-[var(--primary)]"
+              : state.kind === "error"
+                ? "border-[var(--border)] bg-[var(--red-tint)] text-[var(--primary)]"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted-foreground)]"
+          }`}
+        >
+          {state.kind === "saved" ? (
+            <Check
+              aria-hidden="true"
+              className="size-4 shrink-0 text-[var(--health)]"
+              strokeWidth={3}
+            />
+          ) : null}
+          {state.kind === "saved"
+            ? "Saved"
+            : state.kind === "saving"
+              ? "Saving..."
+              : errorText}
+        </span>
       ) : null}
-      {state.kind === "saving" ? <span className="text-[var(--muted-foreground)]">Saving…</span> : null}
-      {state.kind === "error" ? <ErrorText>{state.message}</ErrorText> : null}
     </p>
   );
 }

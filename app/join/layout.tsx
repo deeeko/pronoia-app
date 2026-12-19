@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 /* Joining needs a signed-in owner who has agreed to the consent wording. */
 export default async function JoinLayout({ children }: { children: React.ReactNode }) {

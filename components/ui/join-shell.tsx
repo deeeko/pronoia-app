@@ -33,7 +33,7 @@ export function JoinShell({
   lead,
   step,
   completed = [],
-  localNumber = "112",
+  localNumber,
   footer,
   wide = false,
   children,
@@ -48,7 +48,7 @@ export function JoinShell({
   step?: number;
   /** Done steps. Steps 4–7 are never ticked here. */
   completed?: number[];
-  localNumber?: string;
+  localNumber: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
@@ -119,7 +119,7 @@ export function JoinShell({
 
         {/* Content column: column 2 on laptops */}
         <div className="flex min-h-svh min-w-0 flex-col">
-          <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)]">
+          <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] pt-[env(safe-area-inset-top)]">
             <div className="flex min-h-16 items-center gap-3 px-4 py-2.5 lg:gap-8 lg:px-10">
               <Link
                 href="/app"
@@ -179,7 +179,7 @@ export function JoinShell({
           {/* Action bar: fixed to the screen on phones; on laptops it sticks to
             the bottom of column 2 only, never under the dark panel. */}
           {footer ? (
-            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:px-10 lg:py-4">
+            <div className="fixed inset-x-0 bottom-[var(--keyboard-inset)] z-40 border-t border-[var(--border)] bg-[var(--surface)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:sticky lg:inset-x-auto lg:bottom-auto lg:px-10 lg:py-4">
               <div className="mx-auto flex w-full max-w-[640px] gap-3">{footer}</div>
             </div>
           ) : null}

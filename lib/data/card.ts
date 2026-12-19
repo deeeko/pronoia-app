@@ -27,3 +27,18 @@ export async function getMyActiveCard(): Promise<ActiveCard | null> {
   if (!data) return null;
   return { publicToken: data.public_token as string, createdAt: data.created_at as string };
 }
+
+export type CardFreshness = { lastUpdatedAt: string | null };
+
+export async function getMyCardFreshness(): Promise<CardFreshness> {
+  const supabase = await createClient();
+  const [profile, sharing, identity] = await Promise.all([
+    supabase.from("profiles").select("updated_at").maybeSingle(),
+    supabase.from("sharing_choices").select("updated_at").maybeSingle(),
+    supabase.from("identities").select("updated_at").maybeSingle(),
+  ]);
+  const dates = [profile.data?.updated_at, sharing.data?.updated_at, identity.data?.updated_at]
+    .filter((value): value is string => typeof value === "string" && value.length > 0)
+    .sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  return { lastUpdatedAt: dates[dates.length - 1] ?? null };
+}

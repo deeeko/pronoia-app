@@ -1,14 +1,16 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { createRouteClient } from "@/lib/supabase/route";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { resumePath } from "@/lib/joining";
+import { signedInEvent } from "@/lib/security";
 
 /*
  * Completes Google sign-in (authorisation code + PKCE) and keeps the session
- * in secure HTTP-only cookies. New owners go to the consent screen; returning
+ * in secure cookies. Cookies follow the Stay signed in choice: 30 days when on,
+ * session cookies when off. New owners go to the consent screen; returning
  * owners (a consent already on record) go to /app.
  */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const origin = url.origin;
   const code = url.searchParams.get("code");
@@ -22,40 +24,60 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL("/signin?problem=failed&reason=callback", origin));
   }
 
+  const route = createRouteClient(request);
+  const redirectTo = (path: string) =>
+    route.applyTo(NextResponse.redirect(new URL(path, origin)));
+
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await route.supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      return NextResponse.redirect(new URL("/signin?problem=failed&reason=callback", origin));
+      return redirectTo("/signin?problem=failed&reason=callback");
     }
 
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await route.supabase.auth.getUser();
     if (!user) {
-      return NextResponse.redirect(new URL("/signin?problem=failed&reason=callback", origin));
+      return redirectTo("/signin?problem=failed&reason=callback");
+    }
+
+    try {
+      const { data: profile } = await route.supabase
+        .from("profiles")
+        .select("person_id")
+        .maybeSingle();
+      if (profile?.person_id) {
+        const event = signedInEvent();
+        await route.supabase.from("security_events").insert({
+          owner_id: profile.person_id,
+          kind: event.kind,
+          detail: event.detail,
+        });
+      }
+    } catch {
+      // A failed security log never blocks a sign-in.
     }
 
     // Returning owners have a consent on record. Until the database migration
     // exists, the check answers "no" and everyone goes to consent first.
     let returning = false;
     try {
-      const { data, error: rpcError } = await supabase.rpc("has_consented");
+      const { data, error: rpcError } = await route.supabase.rpc("has_consented");
       if (!rpcError && data === true) returning = true;
     } catch {
       returning = false;
     }
 
-    if (!returning) return NextResponse.redirect(new URL("/consent", origin));
+    if (!returning) return redirectTo("/consent");
 
     // Returning owners with joining unfinished pick up at the same step.
-    const { data: profile } = await supabase
+    const { data: profile } = await route.supabase
       .from("profiles")
       .select("profile_steps_completed")
       .maybeSingle();
     const resume = resumePath(profile?.profile_steps_completed as string[] | null | undefined);
-    return NextResponse.redirect(new URL(resume ?? "/app", origin));
+    return redirectTo(resume ?? "/app");
   } catch {
-    return NextResponse.redirect(new URL("/signin?problem=failed&reason=callback", origin));
+    return redirectTo("/signin?problem=failed&reason=callback");
   }
 }

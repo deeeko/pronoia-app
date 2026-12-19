@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { checkDob, cleanName, isSexValue } from "@/lib/identity";
@@ -21,7 +22,15 @@ import {
 } from "@/lib/essentials";
 import { pathAfter, STEP_KEYS, type JoinStepNumber } from "@/lib/joining";
 import { isRecognisedMedicine } from "@/lib/medicines";
-import { isShareKey, SHARE_COLUMNS, SHARE_KEYS } from "@/lib/card";
+import {
+  googlePhotoFromMetadata,
+  validateProfilePhotoDataUrl,
+  type ProfilePhotoResult,
+} from "@/lib/profile-photo";
+import { isShareKey, SHARE_COLUMNS, SHARE_KEYS, SHARE_LABELS } from "@/lib/card";
+import { encryptEssentialFields } from "@/lib/crypto/records";
+import { recordSecurityEvent } from "@/lib/data/security";
+import { cardMadeEvent, sharingChangedEvent } from "@/lib/security";
 
 /*
  * Joining saves, one answer at a time (saved as you go). Row-level security keeps
@@ -42,23 +51,15 @@ async function owner() {
   if (!user) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select(
-      "person_id, profile_steps_completed, allergies_status, medications_status, conditions_status, devices_status",
-    )
+    .select("person_id, profile_steps_completed")
     .maybeSingle();
   if (!profile?.person_id) return null;
-  const status = (v: unknown): EssentialStatus => (isEssentialStatus(v) ? v : "not_answered");
   return {
     supabase,
+    user,
     userId: user.id,
     personId: profile.person_id as string,
     steps: (profile.profile_steps_completed as string[] | null) ?? [],
-    statuses: {
-      allergies: status(profile.allergies_status),
-      medications: status(profile.medications_status),
-      conditions: status(profile.conditions_status),
-      devices: status(profile.devices_status),
-    } as Record<EssentialList, EssentialStatus>,
   };
 }
 
@@ -72,6 +73,31 @@ export async function saveFullName(raw: string): Promise<SaveResult> {
     .update({ full_name: name || null })
     .eq("user_id", me.userId);
   return error ? NOT_SAVED : { ok: true };
+}
+
+export async function saveMyPhoto(dataUrl: string): Promise<ProfilePhotoResult> {
+  const checked = validateProfilePhotoDataUrl(dataUrl);
+  if (!checked.ok) return checked;
+  const me = await owner();
+  if (!me) return { ok: false, error: SIGNED_OUT_MSG };
+  const { error } = await me.supabase
+    .from("identities")
+    .update({ photo_url: checked.dataUrl })
+    .eq("user_id", me.userId);
+  if (error) return { ok: false, error: NOT_SAVED_MSG };
+  return { ok: true, photoUrl: checked.dataUrl };
+}
+
+export async function removeMyPhoto(): Promise<ProfilePhotoResult> {
+  const me = await owner();
+  if (!me) return { ok: false, error: SIGNED_OUT_MSG };
+  const photoUrl = googlePhotoFromMetadata(me.user.user_metadata);
+  const { error } = await me.supabase
+    .from("identities")
+    .update({ photo_url: photoUrl })
+    .eq("user_id", me.userId);
+  if (error) return { ok: false, error: NOT_SAVED_MSG };
+  return { ok: true, photoUrl };
 }
 
 export async function saveDateOfBirth(day: string, month: string, year: string): Promise<SaveResult> {
@@ -293,7 +319,7 @@ export async function saveEssentialItem(id: string | null, draft: EssentialDraft
     build = (savedId) => ({ list: "devices", id: savedId, kind });
   }
 
-  const written = await writeItem(me, draft.list, id, row);
+  const written = await writeItem(me, draft.list, id, encryptEssentialFields(draft.list, row));
   if (!written.ok) return written;
 
   /* Having an entry listed means "I have some": keep the status in step with the list. */
@@ -323,16 +349,13 @@ export async function removeEssentialItem(list: string, id: string): Promise<Rem
     .eq("owner_id", me.personId);
   if (countError) return { ok: false, error: NOT_SAVED_MSG };
 
-  const current = me.statuses[list];
-  if ((count ?? 0) === 0 && current === "listed") {
-    const { error: statusError } = await me.supabase
-      .from("profiles")
-      .update({ [ESSENTIAL_STATUS_COLUMNS[list]]: "not_answered" })
-      .eq("person_id", me.personId);
-    if (statusError) return { ok: false, error: NOT_SAVED_MSG };
-    return { ok: true, status: "not_answered" };
-  }
-  return { ok: true, status: current };
+  const nextStatus: EssentialStatus = (count ?? 0) === 0 ? "not_answered" : "listed";
+  const { error: statusError } = await me.supabase
+    .from("profiles")
+    .update({ [ESSENTIAL_STATUS_COLUMNS[list]]: nextStatus })
+    .eq("person_id", me.personId);
+  if (statusError) return { ok: false, error: NOT_SAVED_MSG };
+  return { ok: true, status: nextStatus };
 }
 
 /* ---------- Step 8, What a stranger sees ---------- */
@@ -345,7 +368,13 @@ export async function saveSharing(key: string, on: boolean): Promise<SaveResult>
   const { error } = await me.supabase
     .from("sharing_choices")
     .upsert({ person_id: me.personId, [SHARE_COLUMNS[key]]: on }, { onConflict: "person_id" });
-  return error ? NOT_SAVED : { ok: true };
+  if (error) return NOT_SAVED;
+  await recordSecurityEvent(
+    me.supabase,
+    me.personId,
+    sharingChangedEvent(SHARE_LABELS[key], on),
+  );
+  return { ok: true };
 }
 
 /*
@@ -375,6 +404,7 @@ export async function makeCard(formData: FormData): Promise<void> {
   if (!active) {
     const { error } = await me.supabase.from("emergency_cards").insert({ owner_id: me.personId });
     if (error) redirect("/join/8?error=card");
+    await recordSecurityEvent(me.supabase, me.personId, cardMadeEvent());
   }
 
   const key = STEP_KEYS[8];
@@ -385,6 +415,7 @@ export async function makeCard(formData: FormData): Promise<void> {
       .eq("person_id", me.personId);
     if (error) redirect("/join/8?error=card");
   }
+  revalidatePath("/app/timeline");
   redirect("/join/ready");
 }
 
@@ -396,10 +427,11 @@ export async function completeStep(step: JoinStepNumber): Promise<void> {
   if (!me) redirect("/signin");
   const key = STEP_KEYS[step];
   if (key && !me.steps.includes(key)) {
-    await me.supabase
+    const { error } = await me.supabase
       .from("profiles")
       .update({ profile_steps_completed: [...me.steps, key] })
       .eq("person_id", me.personId);
+    if (!error) revalidatePath("/app/timeline");
   }
   redirect(pathAfter(step));
 }

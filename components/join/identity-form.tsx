@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import type { SaveResult } from "@/app/join/actions";
+import { ProfilePhotoPicker } from "@/components/ui/profile-photo-picker";
 import { checkDob, NAME_MAX, SEX_CHOICES, type SexValue } from "@/lib/identity";
+import type { ProfilePhotoResult } from "@/lib/profile-photo";
 import { cn } from "@/lib/utils";
 import { ErrorText, SaveStatus, useSaveStatus } from "./save-status";
 
 /*
- * Step 1, Who you are (DESIGN-SCREENS 2.2): the Google photo if there is one, the
- * full name (long names wrap, never cut off), date of birth as Day / Month / Year,
- * and sex at birth, which starts as "Not answered" and can be cleared back to it.
- * Every answer saves when it changes.
+ * Step 1, Who you are (DESIGN-SCREENS 2.2): your photo (from Google or one you
+ * choose), the full name (long names wrap, never cut off), date of birth as
+ * Day / Month / Year, and sex at birth, which starts as "Not answered" and can
+ * be cleared back to it. Every answer saves when it changes.
  */
 export type IdentityInitial = {
   fullName: string;
@@ -25,6 +27,8 @@ export type IdentityActions = {
   saveFullName: (name: string) => Promise<SaveResult>;
   saveDateOfBirth: (day: string, month: string, year: string) => Promise<SaveResult>;
   saveSex: (value: string) => Promise<SaveResult>;
+  saveMyPhoto: (dataUrl: string) => Promise<ProfilePhotoResult>;
+  removeMyPhoto: () => Promise<ProfilePhotoResult>;
 };
 
 const LABEL = "font-[family-name:var(--fh)] text-[length:var(--base)] font-extrabold";
@@ -132,21 +136,13 @@ export function IdentityForm({ initial, actions }: { initial: IdentityInitial; a
 
   return (
     <div className="mt-7 grid gap-[22px]">
-      {initial.photoUrl ? (
-        <div className="flex items-center gap-4">
-          {/* The Google account photo; nothing is uploaded or stored by Pronoia. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={initial.photoUrl}
-            alt=""
-            width={72}
-            height={72}
-            referrerPolicy="no-referrer"
-            className="size-[72px] shrink-0 rounded-full bg-[var(--sea-tint)] object-cover"
-          />
-          <p className={HINT}>Your Google photo. It helps a responder know it is you.</p>
-        </div>
-      ) : null}
+      <ProfilePhotoPicker
+        photoUrl={initial.photoUrl}
+        name={name}
+        helper="It helps a responder know it is you."
+        savePhoto={actions.saveMyPhoto}
+        removePhoto={actions.removeMyPhoto}
+      />
 
       <div className="grid gap-1.5">
         <label htmlFor="fullName" className={LABEL}>

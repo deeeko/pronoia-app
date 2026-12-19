@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { decryptEssentials } from "@/lib/crypto/records";
 import {
   isBloodGroupValue,
   isEssentialStatus,
@@ -69,7 +70,7 @@ export async function getMyEssentials(): Promise<EssentialsInitial> {
     kind: (r.kind as string) ?? "",
   }));
 
-  return {
+  return decryptEssentials({
     bloodGroup: isBloodGroupValue(p.blood_group) ? p.blood_group : "not_answered",
     pregnancy: isPregnancyValue(p.pregnancy) ? p.pregnancy : "not_answered",
     status: {
@@ -84,5 +85,5 @@ export async function getMyEssentials(): Promise<EssentialsInitial> {
       conditions: conditionItems,
       devices: deviceItems,
     },
-  };
+  });
 }

@@ -3,10 +3,10 @@
 import * as React from "react";
 import { CareOrbit } from "./care-orbit";
 import { Dock } from "@/components/ui/dock";
-import { GoogleButton } from "./google-button";
+import { GoogleButton, OpenPronoiaButton } from "./google-button";
 import { Wordmark } from "./wordmark";
 
-export function Hero() {
+export function Hero({ signedIn = false }: { signedIn?: boolean }) {
   const [loaded, setLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -46,9 +46,9 @@ export function Hero() {
             you need it, wherever you are.
           </p>
           <Dock data-reveal data-d="2">
-            <GoogleButton />
+            {signedIn ? <OpenPronoiaButton /> : <GoogleButton />}
             <a className="dlink" href="#services">
-              How it works <span aria-hidden="true">↓</span>
+              How it works <span aria-hidden="true">+"</span>
             </a>
           </Dock>
           <p className="fine" data-reveal data-d="3">

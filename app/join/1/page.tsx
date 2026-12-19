@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { completeStep, saveDateOfBirth, saveFullName, saveSex } from "@/app/join/actions";
+import {
+  completeStep,
+  removeMyPhoto,
+  saveDateOfBirth,
+  saveFullName,
+  saveMyPhoto,
+  saveSex,
+} from "@/app/join/actions";
 import { IdentityForm } from "@/components/join/identity-form";
 import { JoinFooter } from "@/components/join/join-footer";
 import { JoinHeading, JoinShell } from "@/components/ui/join-shell";
@@ -34,7 +41,7 @@ export default async function JoinStepOne() {
           year,
           sex: isSexValue(profile?.sex) ? profile.sex : "not_answered",
         }}
-        actions={{ saveFullName, saveDateOfBirth, saveSex }}
+        actions={{ saveFullName, saveDateOfBirth, saveSex, saveMyPhoto, removeMyPhoto }}
       />
     </JoinShell>
   );

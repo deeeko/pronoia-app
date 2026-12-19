@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /c
+Disallow: /responder
+Disallow: /doctor
+Disallow: /team
+Disallow: /two-step
+Disallow: /preview

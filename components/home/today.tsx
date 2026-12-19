@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ProfilePhotoAvatar } from "@/components/ui/profile-photo-picker";
 import { greetingFor, shortDate, weekdayIndex, WEEK_TARGET_MINUTES, type WeekSummary } from "@/lib/home";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +20,23 @@ function useNow(): Date | null {
   return now;
 }
 
-export function Greeting({ firstName }: { firstName: string | null }) {
+export function Greeting({
+  firstName,
+  photoUrl,
+}: {
+  firstName: string | null;
+  photoUrl: string | null;
+}) {
   const now = useNow();
   const hello = now ? greetingFor(now) : "Hello";
   return (
-    <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2">
-      <h2 className="text-[length:var(--t-title)] leading-[1.12] [overflow-wrap:anywhere]">
-        {firstName ? `${hello}, ${firstName}` : hello}
-      </h2>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <ProfilePhotoAvatar photoUrl={photoUrl} name={firstName} size="sm" />
+        <h2 className="min-w-0 text-[length:var(--t-title)] leading-[1.12] [overflow-wrap:anywhere]">
+          {firstName ? `${hello}, ${firstName}` : hello}
+        </h2>
+      </div>
       <time
         className="num min-h-[1.4em] text-[length:var(--t-small)] text-[var(--muted-foreground)]"
         dateTime={now ? now.toISOString().slice(0, 10) : undefined}

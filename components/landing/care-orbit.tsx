@@ -140,9 +140,9 @@ export function CareOrbit() {
       H = r.height;
       const narrow = W < 600;
       cx = W / 2;
-      cy = H * (narrow ? 0.4 : 0.46);
-      rx = W * (narrow ? 0.3 : 0.41);
-      ry = H * (narrow ? 0.25 : 0.27);
+      cy = H * (narrow ? 0.34 : 0.46);
+      rx = W * (narrow ? 0.46 : 0.41);
+      ry = H * (narrow ? 0.28 : 0.27);
       core.style.setProperty("--cy", ((cy / H) * 100).toFixed(2) + "%");
       hw = btns.map((b) => b.offsetWidth / 2);
       svgRef.current?.setAttribute("viewBox", `0 0 ${W} ${H}`);

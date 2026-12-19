@@ -25,3 +25,6 @@ Thumbs.db
 
 # Local environment values
 .env.local
+
+.vercel
+.env*

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { markTimelineSeen } from "@/app/app/seen-actions";
 import {
   ChevronRight,
   FilePlus,
@@ -14,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Spark } from "@/components/card/spark";
+import { ShowMeHow } from "@/components/guides/show-me-how";
 import {
   groupByDay,
   timeOfDay,
@@ -39,6 +42,7 @@ const ICONS: Record<Exclude<TimelineIcon, "card">, LucideIcon> = {
   daily: HeartPulse,
   record: FilePlus,
   emergency: Siren,
+  drill: Siren,
   lab: FlaskConical,
   scan: ScanLine,
 };
@@ -49,7 +53,15 @@ const TONES: Record<Exclude<TimelineTone, "card">, string> = {
   emergency: "bg-[var(--red-tint)] text-[var(--emergency)]",
 };
 
-function EventRow({ item, timeZone }: { item: TimelineItem; timeZone?: string }) {
+function EventRow({
+  item,
+  timeZone,
+  showUnseen = false,
+}: {
+  item: TimelineItem;
+  timeZone?: string;
+  showUnseen?: boolean;
+}) {
   const Icon = item.icon === "card" ? null : ICONS[item.icon];
   return (
     <Link
@@ -71,10 +83,19 @@ function EventRow({ item, timeZone }: { item: TimelineItem; timeZone?: string })
         ) : null}
       </span>
       <span className="min-w-0">
-        <b className="block font-[family-name:var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold">
-          {item.title}
-        </b>
-        <span className="mt-0.5 block text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]">
+        <span className="flex items-start gap-2">
+          {showUnseen ? (
+            <span
+              aria-hidden="true"
+              className="mt-2 size-2 shrink-0 rounded-full bg-[var(--primary)]"
+            />
+          ) : null}
+          <b className="block font-[family-name:var(--fh)] text-[length:var(--base)] leading-[1.25] font-extrabold">
+            {showUnseen ? <span className="sr-only">Unseen. </span> : null}
+            {item.title}
+          </b>
+        </span>
+        <span className="mt-0.5 block font-[family-name:var(--fb)] text-[length:var(--t-small)] leading-[1.4] text-[var(--muted-foreground)]">
           {item.detail}
         </span>
       </span>
@@ -89,7 +110,50 @@ function EventRow({ item, timeZone }: { item: TimelineItem; timeZone?: string })
   );
 }
 
-function EmptyTimeline() {
+const EMPTY_STATES: Record<
+  TimelineFilter,
+  { title: string; body: string; href: string; action: string }
+> = {
+  all: {
+    title: "Nothing here yet",
+    body: "Everything you log, save or scan shows up here, newest first.",
+    href: "/app/daily",
+    action: "Log your first day",
+  },
+  daily: {
+    title: "No daily logs yet",
+    body: "Meals and activities you log will show here.",
+    href: "/app/daily",
+    action: "Open Daily",
+  },
+  record: {
+    title: "No record events yet",
+    body: "Profile steps, consent and card changes will show here.",
+    href: "/app/record",
+    action: "Open your record",
+  },
+  emergencies: {
+    title: "No emergency checks or drills yet",
+    body: "Real emergency checks and practice drills will show here.",
+    href: "/app/emergency",
+    action: "Open Emergency",
+  },
+  card_scans: {
+    title: "No card scans yet",
+    body: "When someone opens your card or record, it will show here.",
+    href: "/app/settings/privacy#access-log",
+    action: "Open privacy",
+  },
+  lab_reports: {
+    title: "No lab reports yet",
+    body: "Lab results will show here when they are added.",
+    href: "/app/record",
+    action: "Open your record",
+  },
+};
+
+function EmptyTimeline({ filter }: { filter: TimelineFilter }) {
+  const empty = EMPTY_STATES[filter];
   return (
     <div className="mx-auto mt-6 max-w-[420px] px-4 py-12 text-center">
       <div
@@ -99,24 +163,51 @@ function EmptyTimeline() {
       >
         <Spark className="size-[70px]" />
       </div>
-      <h3 className="text-[length:var(--t-section)]">Nothing here yet</h3>
-      <p className="mt-2 mb-5 text-[var(--muted-foreground)]">
-        Everything you log, save or scan shows up here, newest first.
-      </p>
-      <Link href="/app" className="btn b-pri">
-        Log your first day
-      </Link>
+      <h3 className="text-[length:var(--t-section)]">{empty.title}</h3>
+      <p className="mt-2 text-[var(--muted-foreground)]">{empty.body}</p>
+      {filter === "all" ? (
+        <ShowMeHow href="/app/guides/how-the-quick-log-reads-a-sentence" className="mb-3" />
+      ) : null}
+      <div className="mt-4 mb-5">
+        <Link href={empty.href} className="btn b-pri">
+          {empty.action}
+        </Link>
+      </div>
     </div>
   );
 }
 
-export function TimelineScreen({ items, serverNow }: { items: TimelineItem[]; serverNow: string }) {
+export function TimelineScreen({
+  items,
+  serverNow,
+  markSeen = true,
+}: {
+  items: TimelineItem[];
+  serverNow: string;
+  markSeen?: boolean;
+}) {
+  const router = useRouter();
   const [filter, setFilter] = React.useState<TimelineFilter>("all");
   const [now, setNow] = React.useState<Date | null>(null);
+  const initialUnseenRef = React.useRef<Set<string> | null>(null);
+  if (initialUnseenRef.current === null) {
+    initialUnseenRef.current = new Set(items.filter((item) => item.unseen).map((item) => item.id));
+  }
 
   React.useEffect(() => {
     setNow(new Date());
   }, []);
+
+  React.useEffect(() => {
+    if (!markSeen || items.length === 0) return;
+    let cancelled = false;
+    void markTimelineSeen().then((result) => {
+      if (!cancelled && result.ok) router.refresh();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [items.length, markSeen, router]);
 
   /* Before the browser takes over, both server and client use UTC, so the first
      paint matches; afterwards everything is in the owner's own time zone. */
@@ -134,7 +225,7 @@ export function TimelineScreen({ items, serverNow }: { items: TimelineItem[]; se
       <div
         role="group"
         aria-label="Show"
-        className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:mb-6 lg:px-0 [&::-webkit-scrollbar]:hidden"
+        className="mb-5 flex flex-wrap gap-2 pb-1 lg:mb-6"
       >
         {TIMELINE_FILTERS.map((f) => {
           const pressed = filter === f.key;
@@ -158,7 +249,7 @@ export function TimelineScreen({ items, serverNow }: { items: TimelineItem[]; se
       </div>
 
       {groups.length === 0 ? (
-        <EmptyTimeline />
+        <EmptyTimeline filter={filter} />
       ) : (
         <div>
           {groups.map((group) => {
@@ -177,7 +268,13 @@ export function TimelineScreen({ items, serverNow }: { items: TimelineItem[]; se
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.id}>
-                      <EventRow item={item} timeZone={timeZone} />
+                      <EventRow
+                        item={item}
+                        timeZone={timeZone}
+                        showUnseen={Boolean(
+                          item.unseen || initialUnseenRef.current?.has(item.id),
+                        )}
+                      />
                     </li>
                   ))}
                 </ul>

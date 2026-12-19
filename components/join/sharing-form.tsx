@@ -26,18 +26,21 @@ export function SharingForm({
   qrText,
   formId,
   saveSharing,
+  disabled = false,
 }: {
   essentials: EssentialsInitial;
   initial: SharingChoices;
   qrText: string;
   formId: string;
   saveSharing: (key: string, on: boolean) => Promise<SaveResult>;
+  disabled?: boolean;
 }) {
   const [ticks, setTicks] = React.useState<SharingChoices>(initial);
   const { state, run } = useSaveStatus();
   const front = cardFront(essentials, ticks);
 
   const toggle = (key: ShareKey, on: boolean) => {
+    if (disabled) return;
     setTicks((t) => ({ ...t, [key]: on }));
     void run(() => saveSharing(key, on));
   };
@@ -45,7 +48,7 @@ export function SharingForm({
   return (
     <div className="mt-6 grid items-start gap-6 min-[1180px]:grid-cols-2">
       <div>
-        <fieldset className="tick-list">
+        <fieldset className="tick-list" disabled={disabled}>
           <legend className="sr-only">Show on the card</legend>
           {SHARE_KEYS.map((key) => {
             const summary = tickSummary(essentials, key);
@@ -59,6 +62,7 @@ export function SharingForm({
                   value={key}
                   form={formId}
                   checked={ticks[key]}
+                  disabled={disabled}
                   onChange={(e) => toggle(key, e.target.checked)}
                   className="tick-box"
                 />

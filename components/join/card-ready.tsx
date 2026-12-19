@@ -37,7 +37,7 @@ export function CardReady({ front, qrText, printed }: { front: CardFront; qrText
     setError(null);
     try {
       const canvas = await drawLockScreen(front, qrText, foot);
-      await saveLockScreen(canvas, "pronoia-emergency-card.png");
+      await saveLockScreen(canvas, "pronoia-lock-screen.png");
     } catch {
       setError("The picture wasn't made. Try again.");
     } finally {
@@ -98,6 +98,11 @@ export function CardReady({ front, qrText, printed }: { front: CardFront; qrText
           Go to Home
         </Link>
       </div>
+      <p className="mt-4 text-[length:var(--t-small)]" style={bodyFace}>
+        <Link href="/app/card" className="legal-link text-[var(--primary)]">
+          Open your card in the app
+        </Link>
+      </p>
       {error ? (
         <p className="mt-3 text-[length:var(--t-small)]">
           <ErrorText>{error}</ErrorText>

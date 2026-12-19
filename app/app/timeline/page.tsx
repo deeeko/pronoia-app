@@ -7,7 +7,10 @@ import { timelineItems, type TimelineRow } from "@/lib/timeline";
 export default async function TimelinePage() {
   const supabase = await createClient();
   const [{ data }, counts, sharing] = await Promise.all([
-    supabase.from("timeline_events").select("id, at, kind, summary").order("at", { ascending: false }),
+    supabase
+      .from("timeline_events")
+      .select("id, at, kind, summary, detail, seen_at")
+      .order("at", { ascending: false }),
     getEssentialCounts(),
     getMySharing(),
   ]);

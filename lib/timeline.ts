@@ -4,8 +4,17 @@
  * screen wording here (PHASE-B-DECISIONS 5); pure functions, so the page and
  * the preview agree and nothing invents an event.
  */
-import type { EssentialCounts } from "@/components/app/essentials-summary";
-import { SHARE_KEYS, type ShareKey, type SharingChoices } from "@/lib/card";
+import { SHARE_KEYS, type ShareKey, type SharingChoices } from "./card";
+import { isUnreadTimelineEvent } from "./unread";
+
+export type EssentialCounts = {
+  allergies: number;
+  medications: number;
+  conditions: number;
+  devices: number;
+};
+
+export { activityTimelineSummary, mealTimelineSummary } from "./timeline-summary";
 
 export const TIMELINE_FILTERS = [
   { key: "all", label: "All" },
@@ -21,7 +30,16 @@ export type TimelineFilter = (typeof TIMELINE_FILTERS)[number]["key"];
 export type EventGroup = Exclude<TimelineFilter, "all">;
 
 export type TimelineTone = "daily" | "record" | "emergency" | "card";
-export type TimelineIcon = "meal" | "activity" | "daily" | "record" | "emergency" | "card" | "lab" | "scan";
+export type TimelineIcon =
+  | "meal"
+  | "activity"
+  | "daily"
+  | "record"
+  | "emergency"
+  | "drill"
+  | "card"
+  | "lab"
+  | "scan";
 
 /** One row on screen, already in screen wording. */
 export type TimelineItem = {
@@ -35,6 +53,8 @@ export type TimelineItem = {
   detail: string;
   /** The screen that event belongs to. */
   href: string;
+  /** True for an unseen card scan or emergency check. */
+  unseen?: boolean;
 };
 
 export type TimelineRow = {
@@ -42,6 +62,8 @@ export type TimelineRow = {
   at: string;
   kind: string;
   summary: string | null;
+  detail?: string | null;
+  seen_at?: string | null;
 };
 
 export type TimelineContext = {
@@ -76,8 +98,16 @@ const GROUP_HREF: Record<EventGroup, string> = {
   daily: "/app/daily",
   record: "/app/record",
   emergencies: "/app/emergency",
-  card_scans: "/app/settings",
+  card_scans: "/app/settings/privacy#access-log",
   lab_reports: "/app/record",
+};
+
+const GROUP_FALLBACK_TITLE: Record<EventGroup, string> = {
+  daily: "Daily update",
+  record: "Record update",
+  emergencies: "Emergency update",
+  card_scans: "Card scan",
+  lab_reports: "Lab report",
 };
 
 const GROUP_DETAIL: Record<EventGroup, string> = {
@@ -124,33 +154,133 @@ export function cardDetail(sharing: SharingChoices): string {
   return words.length ? `Shows ${joinWords(words)}` : "Shows nothing yet";
 }
 
-function capitalise(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /* One database row in screen wording (PHASE-B-DECISIONS 5). */
 export function toTimelineItem(row: TimelineRow, ctx: TimelineContext): TimelineItem {
   const group = KIND_GROUP[row.kind] ?? "record";
-  const base = { id: row.id, at: row.at, group };
+  const base = { id: row.id, at: row.at, group, unseen: isUnreadTimelineEvent(row) };
+  const summary = row.summary?.trim() || "";
+  const summaryLower = summary.toLowerCase();
 
   switch (row.kind) {
-    case "consent":
-      return { ...base, tone: "record", icon: "record", title: "You joined Pronoia", detail: "Record · consent given", href: "/app/record" };
+    case "consent": {
+      const withdrawn = summaryLower.includes("withdrawn");
+      return {
+        ...base,
+        tone: "record",
+        icon: "record",
+        title: withdrawn ? "You withdrew consent" : "You joined Pronoia",
+        detail: withdrawn ? "Record · consent withdrawn" : "Record · consent given",
+        href: GROUP_HREF.record,
+      };
+    }
     case "body":
-      return { ...base, tone: "record", icon: "record", title: "Body measures saved", detail: "Record · height and weight", href: "/app/record" };
+      return {
+        ...base,
+        tone: "record",
+        icon: "record",
+        title: "Body measures saved",
+        detail: "Record · height and weight",
+        href: GROUP_HREF.record,
+      };
     case "essentials":
-      return { ...base, tone: "record", icon: "record", title: "Emergency essentials saved", detail: essentialsDetail(ctx.counts), href: "/app/record" };
-    case "card":
-      return { ...base, tone: "card", icon: "card", title: "Your emergency card was made", detail: cardDetail(ctx.sharing), href: "/join/ready" };
+      return {
+        ...base,
+        tone: "record",
+        icon: "record",
+        title: "Emergency essentials saved",
+        detail: essentialsDetail(ctx.counts),
+        href: GROUP_HREF.record,
+      };
     case "profile":
-      return { ...base, tone: "record", icon: "record", title: "Profile step saved", detail: "Record · profile", href: "/app/record" };
+      return {
+        ...base,
+        tone: "record",
+        icon: "record",
+        title: summary || "Profile step saved",
+        detail: "Record · profile",
+        href: GROUP_HREF.record,
+      };
+    case "card": {
+      let title = "Your emergency card was made";
+      let detail = cardDetail(ctx.sharing);
+      if (summaryLower.includes("revoked")) {
+        title = "Your emergency card was revoked";
+        detail = "Record · old code stopped working";
+      } else if (summaryLower.includes("replaced")) {
+        title = "Your emergency card was replaced";
+        detail = "Record · new code made";
+      }
+      return {
+        ...base,
+        tone: "card",
+        icon: "card",
+        title,
+        detail,
+        href: GROUP_HREF.record,
+      };
+    }
+    case "activity":
+      return {
+        ...base,
+        tone: "daily",
+        icon: "activity",
+        title: summary || "Activity",
+        detail: GROUP_DETAIL.daily,
+        href: GROUP_HREF.daily,
+      };
+    case "meal":
+      return {
+        ...base,
+        tone: "daily",
+        icon: "meal",
+        title: summary || "Meal",
+        detail: GROUP_DETAIL.daily,
+        href: GROUP_HREF.daily,
+      };
+    case "drill": {
+      const detail = row.detail?.trim();
+      return {
+        ...base,
+        tone: "emergency",
+        icon: "drill",
+        title: summary || "Practice drill",
+        detail: detail ? `Drill · ${detail}` : "Drill",
+        href: GROUP_HREF.emergencies,
+      };
+    }
+    case "emergency":
+      return {
+        ...base,
+        tone: "emergency",
+        icon: "emergency",
+        title: summary || "Emergency check",
+        detail: GROUP_DETAIL.emergencies,
+        href: GROUP_HREF.emergencies,
+      };
+    case "card_scan":
+      return {
+        ...base,
+        tone: "record",
+        icon: "scan",
+        title: summary || "Someone opened your emergency card",
+        detail: GROUP_DETAIL.card_scans,
+        href: GROUP_HREF.card_scans,
+      };
+    case "lab_report":
+      return {
+        ...base,
+        tone: "record",
+        icon: "lab",
+        title: summary || "Lab result added",
+        detail: GROUP_DETAIL.lab_reports,
+        href: GROUP_HREF.lab_reports,
+      };
   }
 
-  /* Kinds written by later phases carry their own screen wording in `summary`. */
-  const title = row.summary?.trim() || capitalise(row.kind.replace(/[_-]+/g, " "));
+  /* Future kinds use their own plain summary; raw database kind text is never shown. */
+  const title = summary || GROUP_FALLBACK_TITLE[group];
   if (group === "daily") {
-    const meal = row.kind === "meal";
-    return { ...base, tone: "daily", icon: meal ? "meal" : row.kind === "activity" ? "activity" : "daily", title, detail: GROUP_DETAIL.daily, href: GROUP_HREF.daily };
+    return { ...base, tone: "daily", icon: "daily", title, detail: GROUP_DETAIL.daily, href: GROUP_HREF.daily };
   }
   if (group === "emergencies") {
     return { ...base, tone: "emergency", icon: "emergency", title, detail: GROUP_DETAIL.emergencies, href: GROUP_HREF.emergencies };

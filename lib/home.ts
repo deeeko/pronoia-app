@@ -3,7 +3,7 @@
  * out from the owner's own data. Pure functions, so the page and the preview
  * agree and nothing here invents a number.
  */
-import { STEP_KEYS, type JoinStepNumber } from "@/lib/joining";
+import { STEP_KEYS, type JoinStepNumber } from "./joining";
 
 const ALL_STEPS: JoinStepNumber[] = [1, 2, 3, 4, 5, 6, 7, 8];
 export const TOTAL_STEPS = ALL_STEPS.length;
@@ -49,7 +49,7 @@ export function allergiesValue(count: number, severe: number): string {
   return `${count}, ${word} severe`;
 }
 
-/* ---------- This week (phase D fills it; until then every number is a real zero) ---------- */
+/* ---------- This week (real numbers from activity_log and meal_log) ---------- */
 
 export type WeekSummary = {
   /** Active minutes for Monday to Sunday. */
@@ -68,6 +68,69 @@ export const EMPTY_WEEK: WeekSummary = {
 
 export function weekMinutes(week: WeekSummary): number {
   return week.minutesByDay.reduce((a, b) => a + b, 0);
+}
+
+export type WeekActivityLog = {
+  created_at: string;
+  duration_s: number | string | null;
+};
+
+export type WeekMealLog = {
+  created_at: string;
+};
+
+/* Monday 00:00 in the same clock as the date given. */
+export function startOfWeekMonday(date: Date): Date {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  start.setDate(start.getDate() - weekdayIndex(start));
+  return start;
+}
+
+function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+/* Real numbers for This week, from the owner's activity and meal logs. */
+export function weekSummaryFromLogs(
+  activities: readonly WeekActivityLog[],
+  meals: readonly WeekMealLog[],
+  now: Date,
+): WeekSummary {
+  const start = startOfWeekMonday(now);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+
+  const secondsByDay = [0, 0, 0, 0, 0, 0, 0];
+  const days = new Set<string>();
+
+  const inWeek = (value: string): Date | null => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    if (date < start || date >= end) return null;
+    return date;
+  };
+
+  for (const activity of activities) {
+    const date = inWeek(activity.created_at);
+    if (!date) continue;
+    const seconds = Math.max(0, Number(activity.duration_s ?? 0) || 0);
+    secondsByDay[weekdayIndex(date)] += seconds;
+    days.add(dayKey(date));
+  }
+
+  let mealCount = 0;
+  for (const meal of meals) {
+    const date = inWeek(meal.created_at);
+    if (!date) continue;
+    mealCount += 1;
+    days.add(dayKey(date));
+  }
+
+  return {
+    minutesByDay: secondsByDay.map((seconds) => Math.round(seconds / 60)) as WeekSummary["minutesByDay"],
+    meals: mealCount,
+    daysLogged: days.size,
+  };
 }
 
 /* ---------- greeting and date, in the owner's own time zone ---------- */

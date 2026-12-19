@@ -4,23 +4,45 @@ import * as React from "react";
 import { useLanding } from "./landing-context";
 import { Wordmark } from "./wordmark";
 
-export function SiteHeader() {
+const SECTIONS = [
+  { id: "services", label: "How it works" },
+  { id: "anywhere", label: "Anywhere" },
+  { id: "promises", label: "Privacy" },
+] as const;
+
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const { openPanel } = useLanding();
   const [solid, setSolid] = React.useState(false);
+  const [active, setActive] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let ticking = false;
+    const update = () => {
+      setSolid(window.scrollY > 40);
+      const line = window.innerHeight * 0.38;
+      let current: string | null = null;
+      for (const section of SECTIONS) {
+        const el = document.getElementById(section.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= line) current = section.id;
+      }
+      setActive(current);
+    };
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        setSolid(window.scrollY > 40);
+        update();
         ticking = false;
       });
     };
-    onScroll();
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
@@ -32,12 +54,20 @@ export function SiteHeader() {
         <Wordmark align overlap={0.13} delay={200} className="brand-wm" />
       </a>
       <nav className="links" aria-label="Sections">
-        <a href="#services">How it works</a>
-        <a href="#anywhere">Anywhere</a>
-        <a href="#promises">Privacy</a>
+        {SECTIONS.map((section) => (
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            aria-current={active === section.id ? "location" : undefined}
+          >
+            {section.label}
+          </a>
+        ))}
       </nav>
       <div className="acts">
-        <a href="/signin" className="btn sm b-pri hide-s">Sign in</a>
+        <a href={signedIn ? "/app" : "/signin"} className="btn sm b-pri hide-s">
+          {signedIn ? "Open Pronoia" : "Sign in"}
+        </a>
         <a href="/help" className="btn sm b-red">Emergency help</a>
         <button
           className="menu"
