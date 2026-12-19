@@ -529,3 +529,9 @@ Only the tools and data this project runs on:
 ## Built with Fireworks Nexus
 
 Pronoia was built during the Fireworks Ultra-fast Buildathon (14–20 December 2026) using **Fireworks Nexus** with Nexus Auto and the OpenCode coding agent. Nexus wrote the product code across every phase: the engine, the database migrations, the security model, the owner app, the guest views, the PWA and the UI polish.
+
+---
+
+## License
+
+MIT. See [LICENSE](./LICENSE). Security reports: see [SECURITY.md](./SECURITY.md).

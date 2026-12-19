@@ -1,0 +1,8 @@
+# Count every language in the repository's language bar.
+*.js linguist-language=JavaScript
+*.mjs linguist-language=JavaScript
+*.json linguist-language=JSON
+*.sql linguist-language=PLpgSQL
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+*.css linguist-language=CSS

@@ -28,3 +28,6 @@ Thumbs.db
 
 .vercel
 .env*
+
+# Local agent tooling
+.claude/
