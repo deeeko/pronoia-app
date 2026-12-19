@@ -50,7 +50,7 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 ## How an emergency works
 
-![Flowchart: the owner presses the red Emergency button, answers fixed questions, urgency is set by red-flag rules, the call screen and guided first aid run, a 3+3 paramedic code is made, the response team is alerted, a responder unlocks the record and gets a handover](docs/diagrams/05-emergency-owner.png)
+![Flowchart: the owner presses the red Emergency button, answers fixed questions, urgency is set by red-flag rules, the call screen and guided first aid run, a 3+3 paramedic code is made, the response team is alerted, a responder unlocks the record and gets a handover](docs/diagrams/05-emergency-owner.svg)
 
 1. **Press.** The red Emergency button is in the top bar of every screen and in the bottom navigation. The flow opens without chrome, with 64px targets.
 2. **Tell what happened.** Fixed questions gather only the facts that matter. The engine and the red-flag rules set the urgency; urgency only goes up automatically, and unknown is never treated as safe.
@@ -63,39 +63,39 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 **Sign in and join.** Google is the only sign-in. A database trigger creates the identity, the random person link and an empty profile on first sign-in; consent and four joining steps follow, and returning owners resume where they stopped.
 
-![Flowchart: sign in with Google, consent, joining steps 1, 2, 3 and 8, the card is ready, Home](docs/diagrams/02-signin-joining.png)
+![Flowchart: sign in with Google, consent, joining steps 1, 2, 3 and 8, the card is ready, Home](docs/diagrams/02-signin-joining.svg)
 
 **The bystander.** Scanning the card opens `/c/<token>`. First aid and the local number always show; a protected card (the default) shows only a code box for the paramedic, while the owner may tick essentials to show to everyone. Every view is logged.
 
-![Flowchart: scan the QR code, get the public card, protected card shows first aid and a code box, big-button questions, first-aid steps, call](docs/diagrams/06-bystander.png)
+![Flowchart: scan the QR code, get the public card, protected card shows first aid and a code box, big-button questions, first-aid steps, call](docs/diagrams/06-bystander.svg)
 
 **The responder.** The 3+3 code is scoped to one card token, expires in 30 minutes, works once and locks after five wrong tries. A valid code opens the record for that owner and writes an access-log entry.
 
-![Sequence diagram: paramedic enters the 3+3 code, server redeems it, record and handover return](docs/diagrams/07-responder-unlock.png)
+![Sequence diagram: paramedic enters the 3+3 code, server redeems it, record and handover return](docs/diagrams/07-responder-unlock.svg)
 
 **The record, the card and the QR code.** One function builds every line of the card for the screen, the print-out and the lock screen; the QR code is drawn in the app, never sent to an outside service.
 
-![Flowchart: record answers build the card front, sharing ticks, QR code opens the public card](docs/diagrams/03-card-qr.png)
+![Flowchart: record answers build the card front, sharing ticks, QR code opens the public card](docs/diagrams/03-card-qr.svg)
 
 **Daily, the timeline and the record.** Every save, scan, incident, lab report and card change is a row in one timeline, written by a trigger in the same transaction as the change.
 
-![Flowchart: quick log, activity and meals save, trigger writes the timeline, record and scores update](docs/diagrams/04-daily-timeline.png)
+![Flowchart: quick log, activity and meals save, trigger writes the timeline, record and scores update](docs/diagrams/04-daily-timeline.svg)
 
 **The response team.** Contacts are on the team only after they confirm the invite. They see live location, status in words, last updated, and the code for the paramedic, nothing else from the record.
 
-![Flowchart: invite link, contact confirms, alert on emergency, live status and map, paramedic code](docs/diagrams/08-response-team.png)
+![Flowchart: invite link, contact confirms, alert on emergency, live status and map, paramedic code](docs/diagrams/08-response-team.svg)
 
 **The doctor and Mail my doc.** The owner sends a summary fixed at send time; the doctor opens it with a link and the code the owner hands over.
 
-![Flowchart: owner chooses what to send, the summary is built, doctor enters the code and sees the summary only](docs/diagrams/09-doctor-mail.png)
+![Flowchart: owner chooses what to send, the summary is built, doctor enters the code and sees the summary only](docs/diagrams/09-doctor-mail.svg)
 
 **Labs and biological age.** Results are entered in the owner's unit, stored in the canonical unit, scored with PhenoAge and its range, and flagged when a critical value means a clinician should see them.
 
-![Flowchart: lab values entered, converted, stored, timeline lab report, PhenoAge score with critical value rule](docs/diagrams/10-labs-age.png)
+![Flowchart: lab values entered, converted, stored, timeline lab report, PhenoAge score with critical value rule](docs/diagrams/10-labs-age.svg)
 
 **Privacy and access.** Row-level security is enabled and forced on every table, and `anon` has no table privileges. The only guest access is through named security-definer functions, each scoped to one token, rate limited and logged.
 
-![Flowchart: public, guest and owner access paths all reach Postgres through row-level security and write to the access log](docs/diagrams/11-privacy-access.png)
+![Flowchart: public, guest and owner access paths all reach Postgres through row-level security and write to the access log](docs/diagrams/11-privacy-access.svg)
 
 ## Safety
 
