@@ -33,7 +33,7 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 ## Try it in 60 seconds
 
-1. Open **[pronoia-app.vercel.app](https://pronoia-app.vercel.app)** and press **Open Pronoia** (or **Sign in**), then continue with Google.
+1. Open **[pronoia-app.vercel.app](https://pronoia-app.vercel.app)**, press **Sign in**, then **Continue with Google**.
 2. Join in four steps: who you are, your body (BMI and waist-to-height from the engine), emergency essentials, and what a stranger sees. Make your card and see it ready to print or set as a lock screen.
 3. On Home, log a moment with the quick log, then open **Timeline** and watch it appear.
 4. Press the red **Emergency** button. Answer the fixed questions and follow the guided first-aid steps; try **Practise a drill** for a rehearsal with a debrief.
