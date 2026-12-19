@@ -2,7 +2,12 @@
 
 **Health with foresight.**
 
-One health companion that keeps your medical record, tracks your day, and takes charge in an emergency, wherever you are.
+[![CI](https://github.com/deeeko/pronoia-app/actions/workflows/ci.yml/badge.svg)](https://github.com/deeeko/pronoia-app/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Your record, your day, and your emergency, in one place that speaks for you when you can't.
+
+Pronoia is a health companion for the moments that matter. It keeps the medical record you never carry, turns the small habits of your day into foresight, and takes charge when something goes wrong: guiding you step by step, calling the right local number, briefing the people who come to help, and opening only what should be seen to the people who should see it. The name is the Greek word for foresight: thinking ahead, and making provision before it is needed.
 
 **[Live app](https://pronoia-app.vercel.app)** · **[Sign in](https://pronoia-app.vercel.app/signin)** · **[Privacy](https://pronoia-app.vercel.app/privacy)** · **[Terms](https://pronoia-app.vercel.app/terms)** · **[Emergency help, no account](https://pronoia-app.vercel.app/help)** · **[Clinical calculators](https://pronoia-app.vercel.app/calculators)**
 
