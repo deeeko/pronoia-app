@@ -57,7 +57,6 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 <img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
 
-
 1. **Press.** The red Emergency button is in the top bar of every screen and in the bottom navigation. The flow opens without chrome, with 64px targets.
 2. **Tell what happened.** Fixed questions gather only the facts that matter. The engine and the red-flag rules set the urgency; urgency only goes up automatically, and unknown is never treated as safe.
 3. **Call and guide.** At Urgent or Dire the call screen puts the local number one tap away and the care clock starts. First-aid steps follow one at a time, personalised from the record.
@@ -69,48 +68,39 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 **Sign in and join.** Google is the only sign-in. A database trigger creates the identity, the random person link and an empty profile on first sign-in; consent and four joining steps follow, and returning owners resume where they stopped.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/02-signin-joining.svg" alt="Flowchart: sign in, consent, joining steps and Home" width="820">
 
 **The bystander.** Scanning the card opens `/c/<token>`. First aid and the local number always show; a protected card (the default) shows only a code box for the paramedic, while the owner may tick essentials to show to everyone. Every view is logged.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/03-bystander.svg" alt="Flowchart: what a bystander sees after scanning the card" width="820">
 
 **The responder.** The 3+3 code is scoped to one card token, expires in 30 minutes, works once and locks after five wrong tries. A valid code opens the record for that owner and writes an access-log entry.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/04-responder.svg" alt="Sequence diagram: a paramedic redeems the 3+3 code" width="820">
 
 **The record, the card and the QR code.** One function builds every line of the card for the screen, the print-out and the lock screen; the QR code is drawn in the app, never sent to an outside service.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/05-card-qr.svg" alt="Flowchart: the emergency card and its QR code" width="820">
 
 **Daily, the timeline and the record.** Every save, scan, incident, lab report and card change is a row in one timeline, written by a trigger in the same transaction as the change.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/06-daily-timeline.svg" alt="Flowchart: daily logs feed the timeline and the record" width="820">
 
 **The response team.** Contacts are on the team only after they confirm the invite. They see live location, status in words, last updated, and the code for the paramedic, nothing else from the record.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/07-response-team.svg" alt="Flowchart: response team invite and live status" width="820">
 
 **The doctor and Mail my doc.** The owner sends a summary fixed at send time; the doctor opens it with a link and the code the owner hands over.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/08-doctor-mail.svg" alt="Flowchart: doctor link and Mail my doc" width="820">
 
 **Labs and biological age.** Results are entered in the owner's unit, stored in the canonical unit, scored with PhenoAge and its range, and flagged when a critical value means a clinician should see them.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/09-labs-age.svg" alt="Flowchart: labs and biological age" width="820">
 
 **Privacy and access.** Row-level security is enabled and forced on every table, and `anon` has no table privileges. The only guest access is through named security-definer functions, each scoped to one token, rate limited and logged.
 
-<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
-
+<img src="docs/diagrams/10-privacy-access.svg" alt="Flowchart: privacy and access control" width="820">
 
 ## Safety
 
