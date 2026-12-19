@@ -1,11 +1,7 @@
-sequenceDiagram
-  participant P as Paramedic phone
-  participant S as Pronoia server
-  participant D as Postgres
-  participant O as Owner access log
-  P->>S: Enter 3+3 code for this card
-  S->>D: redeem_responder_code(token, code)
-  D-->>S: valid, not expired, not locked, attempts under 5
-  S->>D: Mark code used, load record for this owner
-  S->>O: Write responder view event
-  S-->>P: Incident, full record, handover, calculators
+flowchart LR
+  A["Owner shows the 3+3 code"] --> B["Paramedic enters it on the card page"]
+  B --> C{"Right card, in time, under 5 tries?"}
+  C -- "No" --> D["Refused. Locks after 5 wrong tries"]
+  C -- "Yes" --> E["Code marked used"]
+  E --> F["Opening written to the access log"]
+  F --> G["Full record and prefilled handover"]

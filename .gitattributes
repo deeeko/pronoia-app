@@ -10,3 +10,4 @@ package-lock.json linguist-detectable=false linguist-generated=true
 *.mmd linguist-detectable=true linguist-language=Mermaid
 public/sw.js linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
 scripts/*.mjs linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
+docs/diagrams/*.mmd linguist-documentation=false linguist-detectable=true linguist-language=Mermaid

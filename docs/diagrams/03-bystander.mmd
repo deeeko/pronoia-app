@@ -1,11 +1,7 @@
 flowchart LR
-  A["Scan QR or open card link"] --> B["/c/token: get_public_card"]
-  B --> C["First aid + local number always show"]
-  C --> D{"What the owner shared"}
-  D -- "Protected card (default)" --> E["Code box: only a paramedic code opens the record"]
-  D -- "Ticked essentials" --> F["Blood group, allergies, medicines, conditions, devices, pregnancy"]
-  F --> G["Big-button questions: Are they awake? Are they breathing?"]
-  E --> G
-  G --> H["First-aid steps chosen by fixed rules"]
-  H --> I["One-tap call to the local number"]
-  I --> J["Every view written to the owner's access log"]
+  A["Scan the card, open /c/<token>"] --> B["First aid and the local number"]
+  B --> C{"Card set to open?"}
+  C -- "Yes" --> D["Only the essentials the owner ticked"]
+  C -- "No" --> E["Code box for the paramedic"]
+  E --> F["Big-button questions and first-aid steps"]
+  F --> G["One-tap call. Opening is logged"]

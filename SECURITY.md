@@ -16,7 +16,7 @@ Include what you found, how to reproduce it, and the impact you expect. You will
 ## What the app already does
 
 - Row-level security is enabled and forced on every table; `anon` has no table privileges.
-- Guest access goes only through named security-definer functions, each scoped to one token, rate limited and written to the owner's append-only access log.
+- Guest access goes only through named security-definer functions, each tied to one link. Codes lock after five wrong tries, and card and record openings are written to a log the owner can read but not change.
 - Sensitive record fields are encrypted at rest with AES-256-GCM; keys live only in the server environment.
 - Private pages send `no-store` and `noindex`; Content-Security-Policy and HSTS are applied to every response.
 - `db/security_audit.sql` checks every policy, grant and function.

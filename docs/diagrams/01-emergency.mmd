@@ -1,11 +1,8 @@
 flowchart LR
-  A["Red Emergency button"] --> B["Fixed questions"]
-  B --> C["Red-flag rules set urgency"]
-  C --> D{"Urgent or Dire?"}
-  D -- "Yes" --> E["Call screen + care clock"]
-  D -- "No" --> F["Guided first aid, personalised from the Record"]
-  E --> F
-  F --> G["3+3 paramedic code"]
-  G --> H["Response team alerted"]
-  H --> I["Responder enters the code: record + handover"]
-  I --> J["Recovery check-ins"]
+  A["Press the red Emergency button"] --> B["Answer fixed questions"]
+  B --> C["Red-flag rules set the urgency"]
+  C --> D["Urgent or dire: call screen first"]
+  D --> E["Guided first aid, with warnings from the record"]
+  E --> F["3+3 paramedic code"]
+  F --> G["Responder enters the code"]
+  G --> H["Full record and prefilled handover"]
