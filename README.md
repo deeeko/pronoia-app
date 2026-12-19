@@ -56,19 +56,19 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 ## How an emergency works
 
 ```mermaid
-flowchart TD
-  A["Red Emergency button, on every screen"] --> B["Immersive emergency flow, no chrome, 64px targets"]
-  B --> C["Tell what happened: fixed questions"]
-  C --> D["engine/emergency.ts + red-flag rules set urgency"]
+flowchart LR
+  A["Red Emergency button"] --> B["Immersive flow, 64px targets"]
+  B --> C["Fixed questions"]
+  C --> D["Red-flag rules set urgency"]
   D --> E{"Urgent or Dire?"}
-  E -- "Yes" --> F["Call screen: local number one tap away, care clock runs"]
+  E -- "Yes" --> F["Call screen + care clock"]
   E -- "No" --> G["Guided first-aid steps"]
   F --> G
-  G --> H["Personalised from the Record: allergy removes aspirin, blood thinner adds a bleeding warning"]
+  G --> H["Personalised from the Record"]
   H --> I["Paramedic 3+3 code card"]
   I --> J["Response team alerted with live status"]
-  J --> K["Responder opens /r or the card and enters the code"]
-  K --> L["Handover written for them"]
+  J --> K["Responder enters the 3+3 code"]
+  K --> L["Handover written"]
   L --> M["Recovery check-ins"]
 ```
 
@@ -84,15 +84,15 @@ flowchart TD
 **Sign in and join.** Google is the only sign-in. A database trigger creates the identity, the random person link and an empty profile on first sign-in; consent and four joining steps follow, and returning owners resume where they stopped.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A["Open /signin"] --> B["Continue with Google"]
-  B --> C["/auth/google starts PKCE flow"]
+  B --> C["/auth/google: PKCE flow"]
   C --> D["Google account chosen"]
-  D --> E["/auth/callback exchanges code for session"]
+  D --> E["/auth/callback: session"]
   E --> F{"Consent on record?"}
   F -- "No" --> G["/consent: read and agree"]
   G --> H["/join/1 Who you are"]
-  F -- "Yes" --> I{"First needed step undone?"}
+  F -- "Yes" --> I{"Step undone?"}
   I -- "Yes" --> J["Resume at that step"]
   I -- "No" --> K["/app Home"]
   H --> L["/join/2 Your body"]
@@ -105,9 +105,9 @@ flowchart TD
 **The bystander.** Scanning the card opens `/c/<token>`. First aid and the local number always show; a protected card (the default) shows only a code box for the paramedic, while the owner may tick essentials to show to everyone. Every view is logged.
 
 ```mermaid
-flowchart TD
-  A["Scan the QR code or open the card link"] --> B["/c/token: get_public_card"]
-  B --> C["First aid and the local emergency number always show"]
+flowchart LR
+  A["Scan QR or open card link"] --> B["/c/token: get_public_card"]
+  B --> C["First aid + local number always show"]
   C --> D{"What the owner shared"}
   D -- "Protected card (default)" --> E["Code box: only a paramedic code opens the record"]
   D -- "Ticked essentials" --> F["Blood group, allergies, medicines, conditions, devices, pregnancy"]
@@ -152,7 +152,7 @@ flowchart LR
 **Daily, the timeline and the record.** Every save, scan, incident, lab report and card change is a row in one timeline, written by a trigger in the same transaction as the change.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A["Quick log: typed or spoken words"] --> B["engine/quick-log.ts reads fixed patterns"]
   B --> C["Activity, meal, or measure saved"]
   D["Activity form"] --> C
@@ -180,7 +180,7 @@ flowchart LR
 **The doctor and Mail my doc.** The owner sends a summary fixed at send time; the doctor opens it with a link and the code the owner hands over.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A["Owner chooses what to send"] --> B["/app/record/mail: summary fixed at send time"]
   B --> C["engine/mail.ts + engine/handover.ts build the document"]
   C --> D["/doctor/request or a shared link"]
@@ -206,7 +206,7 @@ flowchart LR
 **Privacy and access.** Row-level security is enabled and forced on every table, and `anon` has no table privileges. The only guest access is through named security-definer functions, each scoped to one token, rate limited and logged.
 
 ```mermaid
-flowchart TD
+flowchart LR
   subgraph Public["Anyone, signed out"]
     L["Landing, legal pages, /help, /calculators"]
     CARD["get_public_card: protected card only"]
