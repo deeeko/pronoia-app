@@ -55,19 +55,8 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 ## How an emergency works
 
-```mermaid
-flowchart LR
-  A["Red Emergency button"] --> B["Fixed questions"]
-  B --> C["Red-flag rules set urgency"]
-  C --> D{"Urgent or Dire?"}
-  D -- "Yes" --> E["Call screen + care clock"]
-  D -- "No" --> F["Guided first aid, personalised from the Record"]
-  E --> F
-  F --> G["3+3 paramedic code"]
-  G --> H["Response team alerted"]
-  H --> I["Responder enters the code: record + handover"]
-  I --> J["Recovery check-ins"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 1. **Press.** The red Emergency button is in the top bar of every screen and in the bottom navigation. The flow opens without chrome, with 64px targets.
 2. **Tell what happened.** Fixed questions gather only the facts that matter. The engine and the red-flag rules set the urgency; urgency only goes up automatically, and unknown is never treated as safe.
@@ -80,152 +69,48 @@ flowchart LR
 
 **Sign in and join.** Google is the only sign-in. A database trigger creates the identity, the random person link and an empty profile on first sign-in; consent and four joining steps follow, and returning owners resume where they stopped.
 
-```mermaid
-flowchart LR
-  A["Open /signin"] --> B["Continue with Google"]
-  B --> C["/auth/google to Google to /auth/callback"]
-  C --> D{"Consent on record?"}
-  D -- "No" --> E["/consent"]
-  E --> F["/join 1, 2, 3, 8"]
-  F --> G["/join/ready: card ready"]
-  G --> H["/app Home"]
-  D -- "Yes" --> I{"Steps 1, 2, 3, 8 done?"}
-  I -- "No" --> J["Resume at next step"]
-  I -- "Yes" --> H
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **The bystander.** Scanning the card opens `/c/<token>`. First aid and the local number always show; a protected card (the default) shows only a code box for the paramedic, while the owner may tick essentials to show to everyone. Every view is logged.
 
-```mermaid
-flowchart LR
-  A["Scan QR or open card link"] --> B["/c/token: get_public_card"]
-  B --> C["First aid + local number always show"]
-  C --> D{"What the owner shared"}
-  D -- "Protected card (default)" --> E["Code box: only a paramedic code opens the record"]
-  D -- "Ticked essentials" --> F["Blood group, allergies, medicines, conditions, devices, pregnancy"]
-  F --> G["Big-button questions: Are they awake? Are they breathing?"]
-  E --> G
-  G --> H["First-aid steps chosen by fixed rules"]
-  H --> I["One-tap call to the local number"]
-  I --> J["Every view written to the owner's access log"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **The responder.** The 3+3 code is scoped to one card token, expires in 30 minutes, works once and locks after five wrong tries. A valid code opens the record for that owner and writes an access-log entry.
 
-```mermaid
-sequenceDiagram
-  participant P as Paramedic phone
-  participant S as Pronoia server
-  participant D as Postgres
-  participant O as Owner access log
-  P->>S: Enter 3+3 code for this card
-  S->>D: redeem_responder_code(token, code)
-  D-->>S: valid, not expired, not locked, attempts under 5
-  S->>D: Mark code used, load record for this owner
-  S->>O: Write responder view event
-  S-->>P: Incident, full record, handover, calculators
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **The record, the card and the QR code.** One function builds every line of the card for the screen, the print-out and the lock screen; the QR code is drawn in the app, never sent to an outside service.
 
-```mermaid
-flowchart LR
-  A["Record answers"] --> B["lib/card.ts builds the card front"]
-  B --> C["Sharing ticks: one per essential"]
-  C --> D["Card on screen, in print, on lock screen"]
-  C --> E["QR code drawn with qrcode-generator"]
-  E --> F["Scan opens /c/token"]
-  F --> G{"Card visibility"}
-  G -- "Protected (default)" --> H["First aid, local number, code box"]
-  G -- "Public" --> I["Essentials the owner ticked"]
-  D --> J["Rotate or revoke: old printouts stop opening anything"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **Daily, the timeline and the record.** Every save, scan, incident, lab report and card change is a row in one timeline, written by a trigger in the same transaction as the change.
 
-```mermaid
-flowchart LR
-  A["Quick log: typed or spoken words"] --> B["engine/quick-log.ts reads fixed patterns"]
-  B --> C["Activity, meal, or measure saved"]
-  D["Activity form"] --> C
-  E["Meal form, list or custom food"] --> C
-  C --> F["Postgres trigger writes timeline_events in the same transaction"]
-  F --> G["/app/timeline: grouped by day, filters, seen marks"]
-  F --> H["Record and scores update"]
-  G --> I["Row links to the screen that owns it"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **The response team.** Contacts are on the team only after they confirm the invite. They see live location, status in words, last updated, and the code for the paramedic, nothing else from the record.
 
-```mermaid
-flowchart LR
-  A["Owner adds a contact"] --> B["Team invite link"]
-  B --> C["/team/token: get_team_invite"]
-  C --> D{"Contact confirms?"}
-  D -- "Yes" --> E["respond_to_team_invite: on the team"]
-  D -- "Remove me" --> F["Removed, never alerted"]
-  E --> G["Emergency starts: alert with link"]
-  G --> H["/t/token: live status and map"]
-  H --> I["Shows the 3+3 code to read out to the paramedic"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **The doctor and Mail my doc.** The owner sends a summary fixed at send time; the doctor opens it with a link and the code the owner hands over.
 
-```mermaid
-flowchart LR
-  A["Owner chooses what to send"] --> B["/app/record/mail: summary fixed at send time"]
-  B --> C["engine/mail.ts + engine/handover.ts build the document"]
-  C --> D["/doctor/request or a shared link"]
-  D --> E["Doctor enters the code the owner gives them"]
-  E --> F["redeem_doctor_code"]
-  F --> G["/doctor/token: the summary only, with download"]
-  G --> H["View written to the access log"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **Labs and biological age.** Results are entered in the owner's unit, stored in the canonical unit, scored with PhenoAge and its range, and flagged when a critical value means a clinician should see them.
 
-```mermaid
-flowchart LR
-  A["Owner enters lab values in their own unit"] --> B["Canonical unit conversion"]
-  B --> C["lab_results table: 20 marker and unit pairs"]
-  C --> D["Trigger writes lab_report to the timeline"]
-  C --> E["engine/labs.ts: PhenoAge, waterfall, risk-equivalent years"]
-  E --> F{"Critical value rule?"}
-  F -- "Yes" --> G["Hide biological age, send to a clinician"]
-  F -- "No" --> H["Score with its range shown"]
-```
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
+
 
 **Privacy and access.** Row-level security is enabled and forced on every table, and `anon` has no table privileges. The only guest access is through named security-definer functions, each scoped to one token, rate limited and logged.
 
-```mermaid
-flowchart LR
-  subgraph Public["Anyone, signed out"]
-    L["Landing, legal pages, /help, /calculators"]
-    CARD["get_public_card: protected card only"]
-  end
-  subgraph Guest["Guest with a token"]
-    R["redeem_responder_code: one card, 30 min, single use"]
-    T["get_team_invite / get_team_card: confirmed team only"]
-    DR["redeem_doctor_code: one summary"]
-    REQ["request_record: 5 per hour"]
-  end
-  subgraph Owner["Signed-in owner"]
-    OWN["Own rows only: owner_id = current_person_id()"]
-  end
-  DB[("Postgres: RLS enabled and forced on every table; anon has no table grants")]
-  LOG["access_log and security_events: append-only"]
+<img src="docs/diagrams/01-emergency.svg" alt="Flowchart: the emergency flow from the red button to recovery" width="820">
 
-  CARD --> DB
-  R --> DB
-  T --> DB
-  DR --> DB
-  REQ --> DB
-  OWN --> DB
-  CARD --> LOG
-  R --> LOG
-  T --> LOG
-  DR --> LOG
-```
 
 ## Safety
 
