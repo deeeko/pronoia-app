@@ -1,8 +1,12 @@
-# Count every language in the repository's language bar.
-*.js linguist-language=JavaScript
-*.mjs linguist-language=JavaScript
-*.json linguist-language=JSON
-*.sql linguist-language=PLpgSQL
-*.ts linguist-language=TypeScript
-*.tsx linguist-language=TypeScript
-*.css linguist-language=CSS
+# Count every language the project is written in in the repository's language bar.
+*.js linguist-detectable=true linguist-language=JavaScript
+*.mjs linguist-detectable=true linguist-language=JavaScript
+*.json linguist-detectable=true linguist-language=JSON
+*.sql linguist-detectable=true linguist-language=PLpgSQL
+*.ts linguist-detectable=true linguist-language=TypeScript
+*.tsx linguist-detectable=true linguist-language=TypeScript
+*.css linguist-detectable=true linguist-language=CSS
+public/sw.js linguist-detectable=true linguist-language=JavaScript
+scripts/backfill-field-encryption.mjs linguist-detectable=true linguist-language=JavaScript
+content/regions/packs.json linguist-detectable=true linguist-language=JSON
+content/medicines/generic-names.json linguist-detectable=true linguist-language=JSON
