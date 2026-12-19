@@ -11,15 +11,17 @@ Pronoia is a health companion for the moments that matter. It keeps the medical 
 
 **[Live app](https://pronoia-app.vercel.app)** · **[Sign in](https://pronoia-app.vercel.app/signin)** · **[Privacy](https://pronoia-app.vercel.app/privacy)** · **[Terms](https://pronoia-app.vercel.app/terms)** · **[Emergency help, no account](https://pronoia-app.vercel.app/help)** · **[Clinical calculators](https://pronoia-app.vercel.app/calculators)**
 
-![Pronoia home on a phone: quick log, this week, your record, and the red Emergency button](public/screenshots/home-narrow.png)
-
 Someone collapses at a bus stop. A stranger wants to help but does not know their blood group, allergies or medicines. A paramedic arrives and asks six questions to someone who cannot answer. The answers exist, scattered across a hospital file nobody carries and a memory that is unavailable at the one moment it matters. Pronoia closes that gap from both sides: the owner carries a card that opens the right information to the right person, and the app guides everyone through what to do next.
 
 Built for the **Fireworks Ultra-fast Buildathon**, Indie track.
 
-| Emergency, guided | Home, desktop | Emergency, desktop |
-|---|---|---|
-| ![Emergency flow on a phone](public/screenshots/emergency-narrow.png) | ![Home on desktop](public/screenshots/home-wide.png) | ![Emergency on desktop](public/screenshots/emergency-wide.png) |
+| Home, phone | Emergency, phone |
+|---|---|
+| ![Home on a phone: quick log, this week, your record, and the red Emergency button](public/screenshots/home-narrow.png) | ![Emergency flow on a phone](public/screenshots/emergency-narrow.png) |
+
+| Home, desktop | Emergency, desktop |
+|---|---|
+| ![Home on desktop](public/screenshots/home-wide.png) | ![Emergency on desktop](public/screenshots/emergency-wide.png) |
 
 ## The three services
 
