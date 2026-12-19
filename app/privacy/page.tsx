@@ -62,7 +62,7 @@ export default function PrivacyPage() {
             "Only you, until you choose to share.",
             "A stranger who scans your emergency card sees only the essentials you chose to show. Nothing else opens.",
             "The full record opens only for a verified responder, with the code made for that emergency, for a limited time. The code ends with the emergency.",
-            "Your response team sees your live location and how you are, and the code the paramedic needs. Nothing else from your record.",
+            "Your response team, once they confirm, sees only the card details you chose to share. Nothing else from your record.",
             "Your doctor sees only the summary you choose to send, and only with the code you give them yourself.",
             "Every time one of these views opens your information, it is written to your access log, and you are told.",
           ]}
@@ -101,8 +101,8 @@ export default function PrivacyPage() {
       <LegalSection heading="When your record leaves">
         <p>
           Your record is sent only when you send it, or when you approve a doctor&apos;s request.
-          The email carries a link that expires, and the owner can cancel it. A copy someone has
-          already downloaded cannot be recalled.
+          A doctor link expires, and the owner can cancel it. Mail my doc opens your own email app
+          with a summary you can read first. A copy someone already has cannot be recalled.
         </p>
       </LegalSection>
 

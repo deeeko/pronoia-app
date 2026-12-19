@@ -9,13 +9,13 @@ type Side = "front" | "back";
 const SEES: Record<Side, string[]> = {
   front: [
     "Only the essentials you chose",
-    "Printed on the card and inside the code, so it works with no signal",
+    "Printed on the card, so it can be read with no signal",
     "Big-button first aid and the local number",
   ],
   back: [
     "Your full record and a ready handover report",
-    "Only with the code made for this emergency, which your response team receives",
-    "It ends with the emergency, and every view is logged",
+    "Only with the 3+3 code made on your phone for this emergency",
+    "The code lasts 30 minutes and works once, and every view is logged",
   ],
 };
 
@@ -23,7 +23,7 @@ const BACK_ROWS: [string, string][] = [
   ["Full record", "With the code"],
   ["Handover report", "Ready to read"],
   ["The code", "Made for this emergency"],
-  ["Every view", "Logged, team told"],
+  ["Every view", "Logged for you"],
 ];
 
 /** The emergency card that flips between what a stranger sees and what a paramedic sees. */
@@ -64,7 +64,7 @@ export function EmergencyCardSection() {
           </h2>
           <p className="lead" data-reveal data-d="1">
             Keep it in your wallet, on your helmet or as your lock-screen picture. A stranger who
-            scans it sees only what you chose, even with no signal.
+            scans it sees only what you chose. The printed details need no signal.
           </p>
           <div
             className="seg"

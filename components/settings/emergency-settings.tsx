@@ -392,7 +392,7 @@ export function EmergencySettings({
       <SettingsCard title="Response team" id="response-team" sample={sample} status={teamStatus}>
         <div>
           <h3 className={LABEL}>Contacts</h3>
-          <p className={HINT}>In the order they are alerted. Use the arrows to move one.</p>
+          <p className={HINT}>In your order. Use the arrows to move one. Pronoia does not message them for you.</p>
           {contactsOnly.length === 0 ? (
             <p className="mt-2 text-[length:var(--t-small)] text-[var(--muted-foreground)]">
               No contacts yet. Add one below.

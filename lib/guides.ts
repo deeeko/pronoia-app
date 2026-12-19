@@ -358,14 +358,14 @@ export const HOW_TO_GUIDES: readonly HowToGuide[] = [
   {
     key: "set-up-your-response-team",
     title: "Set up your response team",
-    summary: "Add the people and services to contact in an emergency, in the order you want them alerted.",
+    summary: "Add the people and services to contact in an emergency, in the order you want to see them.",
     steps: [
       {
         title: "Open your response team",
         text: "Go to Settings, then Emergency, then Response team.",
         frame: {
           title: "Response team",
-          lines: ["Contacts in alert order", "Add to your response team", "Save entry"],
+          lines: ["Contacts in your order", "Add to your response team", "Save entry"],
         },
       },
       {
@@ -373,8 +373,8 @@ export const HOW_TO_GUIDES: readonly HowToGuide[] = [
         text: "Add a first name, phone and relationship. Add a doctor, hospital or insurer too if you have one.",
       },
       {
-        title: "Set the alert order",
-        text: "Use the up and down arrows to move contacts into the order you want them alerted.",
+        title: "Set the order",
+        text: "Use the up and down arrows to move contacts into the order you want.",
       },
       {
         title: "Add at least one contact",

@@ -43,7 +43,7 @@ export default function TermsPage() {
           items={[
             "Accounts are for adults 18 or older.",
             "Emergency help for someone else works for anyone, with no account.",
-            "Two-step verification is optional. Until it is switched on, sharing, mailing and exporting your record are locked.",
+            "Two-step verification is optional. Until it is switched on, sharing changes, doctor links and exporting your record are locked.",
           ]}
         />
       </LegalSection>
@@ -64,7 +64,7 @@ export default function TermsPage() {
         <LegalList
           items={[
             "A practice drill never alerts anyone and never writes to your real record. The drill appears on your timeline as a drill.",
-            "Clinical calculators appear only in the responder view.",
+            "Clinical calculators are tools for trained people, not a diagnosis.",
           ]}
         />
       </LegalSection>
