@@ -57,19 +57,16 @@ Record is the foundation, Daily keeps it current, and Emergency uses both: guida
 
 ```mermaid
 flowchart LR
-  A["Red Emergency button"] --> B["Immersive flow, 64px targets"]
-  B --> C["Fixed questions"]
-  C --> D["Red-flag rules set urgency"]
-  D --> E{"Urgent or Dire?"}
-  E -- "Yes" --> F["Call screen + care clock"]
-  E -- "No" --> G["Guided first-aid steps"]
-  F --> G
-  G --> H["Personalised from the Record"]
-  H --> I["Paramedic 3+3 code card"]
-  I --> J["Response team alerted with live status"]
-  J --> K["Responder enters the 3+3 code"]
-  K --> L["Handover written"]
-  L --> M["Recovery check-ins"]
+  A["Red Emergency button"] --> B["Fixed questions"]
+  B --> C["Red-flag rules set urgency"]
+  C --> D{"Urgent or Dire?"}
+  D -- "Yes" --> E["Call screen + care clock"]
+  D -- "No" --> F["Guided first aid, personalised from the Record"]
+  E --> F
+  F --> G["3+3 paramedic code"]
+  G --> H["Response team alerted"]
+  H --> I["Responder enters the code: record + handover"]
+  I --> J["Recovery check-ins"]
 ```
 
 1. **Press.** The red Emergency button is in the top bar of every screen and in the bottom navigation. The flow opens without chrome, with 64px targets.
@@ -86,20 +83,15 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["Open /signin"] --> B["Continue with Google"]
-  B --> C["/auth/google: PKCE flow"]
-  C --> D["Google account chosen"]
-  D --> E["/auth/callback: session"]
-  E --> F{"Consent on record?"}
-  F -- "No" --> G["/consent: read and agree"]
-  G --> H["/join/1 Who you are"]
-  F -- "Yes" --> I{"Step undone?"}
-  I -- "Yes" --> J["Resume at that step"]
-  I -- "No" --> K["/app Home"]
-  H --> L["/join/2 Your body"]
-  L --> M["/join/3 Emergency essentials"]
-  M --> N["/join/8 What a stranger sees"]
-  N --> O["/join/ready: the card is ready"]
-  O --> K
+  B --> C["/auth/google to Google to /auth/callback"]
+  C --> D{"Consent on record?"}
+  D -- "No" --> E["/consent"]
+  E --> F["/join 1, 2, 3, 8"]
+  F --> G["/join/ready: card ready"]
+  G --> H["/app Home"]
+  D -- "Yes" --> I{"Steps 1, 2, 3, 8 done?"}
+  I -- "No" --> J["Resume at next step"]
+  I -- "Yes" --> H
 ```
 
 **The bystander.** Scanning the card opens `/c/<token>`. First aid and the local number always show; a protected card (the default) shows only a code box for the paramedic, while the owner may tick essentials to show to everyone. Every view is logged.
