@@ -1,0 +1,8 @@
+flowchart LR
+  A["Owner chooses what to send"] --> B["/app/record/mail: summary fixed at send time"]
+  B --> C["engine/mail.ts + engine/handover.ts build the document"]
+  C --> D["/doctor/request or a shared link"]
+  D --> E["Doctor enters the code the owner gives them"]
+  E --> F["redeem_doctor_code"]
+  F --> G["/doctor/token: the summary only, with download"]
+  G --> H["View written to the access log"]

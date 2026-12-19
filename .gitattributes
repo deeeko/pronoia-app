@@ -2,10 +2,11 @@
 *.js linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
 *.mjs linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
 *.json linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JSON
+package-lock.json linguist-detectable=false linguist-generated=true
 *.sql linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=PLpgSQL
 *.ts linguist-detectable=true linguist-language=TypeScript
-*.tsx linguist-detectable=true linguist-language=TypeScript
+*.tsx linguist-detectable=true linguist-language=TSX
 *.css linguist-detectable=true linguist-language=CSS
+*.mmd linguist-detectable=true linguist-language=Mermaid
 public/sw.js linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
 scripts/*.mjs linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JavaScript
-content/**/*.json linguist-vendored=false linguist-generated=false linguist-detectable=true linguist-language=JSON

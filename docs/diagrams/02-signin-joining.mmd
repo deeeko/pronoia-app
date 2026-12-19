@@ -1,0 +1,11 @@
+flowchart LR
+  A["Open /signin"] --> B["Continue with Google"]
+  B --> C["/auth/google to Google to /auth/callback"]
+  C --> D{"Consent on record?"}
+  D -- "No" --> E["/consent"]
+  E --> F["/join 1, 2, 3, 8"]
+  F --> G["/join/ready: card ready"]
+  G --> H["/app Home"]
+  D -- "Yes" --> I{"Steps 1, 2, 3, 8 done?"}
+  I -- "No" --> J["Resume at next step"]
+  I -- "Yes" --> H

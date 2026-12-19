@@ -1,0 +1,10 @@
+flowchart LR
+  A["Record answers"] --> B["lib/card.ts builds the card front"]
+  B --> C["Sharing ticks: one per essential"]
+  C --> D["Card on screen, in print, on lock screen"]
+  C --> E["QR code drawn with qrcode-generator"]
+  E --> F["Scan opens /c/token"]
+  F --> G{"Card visibility"}
+  G -- "Protected (default)" --> H["First aid, local number, code box"]
+  G -- "Public" --> I["Essentials the owner ticked"]
+  D --> J["Rotate or revoke: old printouts stop opening anything"]
