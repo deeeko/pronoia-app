@@ -3,10 +3,10 @@
  * out from the owner's own data. Pure functions, so the page and the preview
  * agree and nothing here invents a number.
  */
-import { STEP_KEYS, type JoinStepNumber } from "./joining";
+import { BUILT_STEPS, STEP_KEYS, type JoinStepNumber } from "./joining";
 
-const ALL_STEPS: JoinStepNumber[] = [1, 2, 3, 4, 5, 6, 7, 8];
-export const TOTAL_STEPS = ALL_STEPS.length;
+/* Only steps that have a screen count, so the record can reach 100%. */
+export const TOTAL_STEPS = BUILT_STEPS.length;
 
 /* How each step reads after "Next:" on the record card. */
 const NEXT_LABELS: Record<JoinStepNumber, string> = {
@@ -24,14 +24,14 @@ export type RecordProgress = {
   done: number;
   total: number;
   percent: number;
-  /** "your health history", or null when all eight steps are done. */
+  /** "your body", or null when every step with a screen is done. */
   next: string | null;
 };
 
 export function recordProgress(keys: readonly string[] | null | undefined): RecordProgress {
   const set = new Set(keys ?? []);
-  const done = ALL_STEPS.filter((n) => set.has(STEP_KEYS[n]));
-  const nextStep = ALL_STEPS.find((n) => !set.has(STEP_KEYS[n]));
+  const done = BUILT_STEPS.filter((n) => set.has(STEP_KEYS[n]));
+  const nextStep = BUILT_STEPS.find((n) => !set.has(STEP_KEYS[n]));
   return {
     done: done.length,
     total: TOTAL_STEPS,
